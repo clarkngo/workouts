@@ -341,6 +341,12 @@ function box(x, top, floorY, w = 36) {
   return `<rect x="${n(x - w / 2)}" y="${n(top)}" width="${n(w)}" height="${n(Math.max(floorY - top, 4))}" rx="2.5" fill="#ece6da" stroke="#b9b1a3" stroke-width="1.6"/><line x1="${n(x - w / 2 + 4)}" y1="${n(top + 5)}" x2="${n(x + w / 2 - 4)}" y2="${n(top + 5)}" stroke="#d6cebf" stroke-width="1.2"/>`;
 }
 
+// A bar seen end-on, held up by one upright that stands on the floor.
+function pullBar(at, floorY, postX, s = 1) {
+  const top = at[1] - 12 * s;
+  return `<rect x="${n(postX - 3)}" y="${n(top - 3)}" width="6" height="${n(floorY - top + 3)}" rx="2" fill="#d5dce3"/><rect x="${n(postX - 8)}" y="${n(floorY - 3)}" width="16" height="4" rx="1" fill="#c5ced6"/><path d="M${n(postX)} ${n(top)} L${n(at[0])} ${n(top)} L${n(at[0])} ${n(at[1])}" fill="none" stroke="#c5ced6" stroke-width="3" stroke-linejoin="round"/><circle cx="${n(at[0])}" cy="${n(at[1])}" r="${n(4.6 * s)}" fill="#8b949d" stroke="#4d565f" stroke-width="1.6"/>`;
+}
+
 function cableRig(post, end, color) {
   const x = post[0];
   const y = post[1];
@@ -445,6 +451,11 @@ function soleOf(joints, spec) {
   if (spec.ground === "hands") {
     const arms = [joints.near, joints.drawFarArm === false ? null : joints.far].filter((limb) => limb && limb.wrist);
     return Math.max(...arms.map((limb) => limb.wrist[1]));
+  }
+  // Hanging from a bar: the floor sits a fixed drop below the hands.
+  if (spec.ground === "bar") {
+    const arms = [joints.near, joints.drawFarArm === false ? null : joints.far].filter((limb) => limb && limb.wrist);
+    return Math.min(...arms.map((limb) => limb.wrist[1])) + (spec.drop || 183) * (joints.scale || 1);
   }
   // A lying body rests on its legs, not on its soles.
   return spec.lie

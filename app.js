@@ -506,6 +506,78 @@ const categories = [
       },
     ],
   },
+  {
+    id: "pull-ups",
+    title: "Pull-ups",
+    kicker: "Hang, row, lower, then pull",
+    target: "Lats, upper back, biceps, grip",
+    color: "#546e7a",
+    ink: "#37474f",
+    exercises: [
+      {
+        id: "dead-hang",
+        n: 1,
+        stage: "Basics",
+        name: "Dead hang",
+        dose: "3 × 20–30 sec",
+        cue: "Grip just wider than the shoulders. Lift the feet and hang long.",
+        marks: [
+          { on: "near.fore", t: "Grip", place: "tl" },
+          { on: "chest", t: "Lats", place: "tr", tone: "deep" },
+        ],
+        build: poseDeadHang,
+      },
+      {
+        id: "scapular-pull",
+        n: 2,
+        stage: "Basics",
+        name: "Scapular pull-up",
+        dose: "3 × 8",
+        cue: "From a dead hang, pull the shoulders down and back. Arms stay straight.",
+        marks: [{ on: "chest", t: "Lats, mid back", place: "tr" }],
+        build: poseScapularPull,
+      },
+      {
+        id: "inverted-row",
+        n: 3,
+        stage: "Basics",
+        name: "Inverted row",
+        dose: "3 × 8–10",
+        cue: "Bar at hip height. Heels down, body in one line. Pull the chest to the bar.",
+        marks: [
+          { on: "chest", t: "Upper back", place: "tl" },
+          { on: "near.upper", t: "Biceps", place: "br", tone: "deep" },
+        ],
+        build: poseInvertedRow,
+      },
+      {
+        id: "negative-pullup",
+        n: 4,
+        stage: "Basics",
+        name: "Pull-up negative",
+        dose: "3 × 3–5, 3–5 sec down",
+        cue: "Step or jump to chin over the bar. Lower as slowly as you can.",
+        marks: [
+          { on: "chest", t: "Lats", place: "tr" },
+          { on: "near.upper", t: "Biceps", place: "ml", tone: "deep" },
+        ],
+        build: poseNegativePullup,
+      },
+      {
+        id: "pullup",
+        n: 5,
+        stage: "Build",
+        name: "Pull-up",
+        dose: "3 × 3–6",
+        cue: "From a dead hang, drive the elbows down to the ribs. Chin over the bar.",
+        marks: [
+          { on: "chest", t: "Lats", place: "mr" },
+          { on: "near.upper", t: "Biceps", place: "bl", tone: "deep" },
+        ],
+        build: posePullup,
+      },
+    ],
+  },
 ];
 
 // mids are in-between poses for the animation only, start to finish.
@@ -1161,6 +1233,84 @@ function poseDeclinePushup(color, marks, marker) {
       return box(j.near.ankle[0] + 2, j.near.toe[1] + 3 * (j.scale || 1), floorY);
     },
   }, ON_TOES, [89, 96.5, 101.5]);
+}
+
+// Pull-ups: every pose puts the hands on the same bar, and the floor hangs a
+// fixed drop below it, so the body moves and the bar stays put.
+const HANG_LEGS = { near: { hip: -6, knee: 50, foot: 40 }, far: { hip: -2, knee: 46, foot: 40 } };
+
+function hangSpec(hip, torso, arms) {
+  return {
+    hip,
+    torso,
+    near: { ...HANG_LEGS.near, ...arms },
+    far: { ...HANG_LEGS.far, ...arms },
+  };
+}
+
+const DEAD_HANG = hangSpec([128, 141], 0, { shoulder: 178, elbow: 0 });
+const HALF_PULL = hangSpec([131.3, 127.9], -4, { shoulder: 139, elbow: 82 });
+const CHIN_OVER = hangSpec([134.7, 105.5], -8, { shoulder: 112.4, elbow: 140.5 });
+
+function onBar(color, marks, marker) {
+  return {
+    color,
+    marks,
+    marker,
+    face: 1,
+    ground: "bar",
+    floor: 186,
+    gap: 4,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return pullBar(j.near.wrist, floorY, j.near.wrist[0] - 52 * s, s);
+    },
+  };
+}
+
+function poseDeadHang(color, marks, marker) {
+  const toes = { hip: 0, knee: 0, foot: 60, shoulder: 178, elbow: 0 };
+  return phases(onBar(color, marks, marker), {
+    hip: [128, 141],
+    torso: 0,
+    near: toes,
+    far: { ...toes, hip: -2 },
+  }, DEAD_HANG);
+}
+
+function poseScapularPull(color, marks, marker) {
+  return phases(onBar(color, marks, marker), DEAD_HANG,
+    hangSpec([129.4, 140.4], -6, { shoulder: 172, elbow: 4 }));
+}
+
+function poseNegativePullup(color, marks, marker) {
+  return phases(onBar(color, marks, marker), CHIN_OVER, DEAD_HANG, [HALF_PULL]);
+}
+
+function posePullup(color, marks, marker) {
+  return phases(onBar(color, marks, marker), DEAD_HANG, CHIN_OVER, [HALF_PULL]);
+}
+
+function poseInvertedRow(color, marks, marker) {
+  // Heels stay on the floor and the body pivots up to a hip-height bar.
+  const row = (hip, torso, arms) => {
+    const legs = { hip: -torso, knee: 0, foot: -80 };
+    return { hip, torso, near: { ...legs, ...arms }, far: { ...legs, ...arms } };
+  };
+  return phases({
+    color,
+    marks,
+    marker,
+    face: 1,
+    floor: 186,
+    gap: 4,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return pullBar(j.near.wrist, floorY, j.near.wrist[0], s);
+    },
+  }, row([128.4, 141], 82.5, { shoulder: 213, elbow: 0 }),
+  row([120.9, 117.6], 62, { shoulder: 315, elbow: -143 }),
+  [row([125.7, 129], 72.25, { shoulder: 271, elbow: -99.5 })]);
 }
 
 function esc(value) {
