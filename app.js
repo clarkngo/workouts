@@ -306,6 +306,131 @@ const categories = [
       },
     ],
   },
+  {
+    id: "planks",
+    title: "Plank strength",
+    kicker: "Hold longer, then harder",
+    target: "Abs, glutes, shoulders",
+    color: "#3b7dd8",
+    ink: "#1f5aa8",
+    exercises: [
+      {
+        id: "dead-bug",
+        n: 1,
+        stage: "Basics",
+        name: "Dead bug",
+        dose: "3 × 8 each side",
+        cue: "Low back flat. Reach one arm and the opposite leg long, slowly.",
+        marks: [{ on: "abs", t: "Deep abs", place: "tl" }],
+        build: poseDeadBug,
+      },
+      {
+        id: "forearm-plank",
+        n: 2,
+        stage: "Basics",
+        name: "Forearm plank",
+        dose: "3 × 20–45 sec",
+        cue: "Start on the knees. Elbows under shoulders. Squeeze the glutes, ribs down.",
+        marks: [
+          { on: "abs", t: "Abs", place: "tr" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseForearmPlank,
+      },
+      {
+        id: "side-plank",
+        n: 3,
+        stage: "Basics",
+        name: "Side plank",
+        dose: "3 × 20–30 sec each side",
+        cue: "Elbow under the shoulder. Feet stacked. Hips high, one straight line.",
+        marks: [{ on: "abs", t: "Obliques", place: "tl" }],
+        build: poseSidePlank,
+      },
+      {
+        id: "shoulder-tap",
+        n: 4,
+        stage: "Build",
+        name: "Plank shoulder tap",
+        dose: "3 × 8 each side",
+        cue: "Feet wide. Tap the opposite shoulder without rocking the hips.",
+        marks: [{ on: "abs", t: "Obliques", place: "tl" }],
+        build: poseShoulderTap,
+      },
+      {
+        id: "plank-up-down",
+        n: 5,
+        stage: "Build",
+        name: "Plank up-down",
+        dose: "3 × 6, lead with each arm",
+        cue: "Forearms to hands, one arm at a time. Hips stay level.",
+        marks: [
+          { on: "abs", t: "Abs", place: "tl" },
+          { on: "near.upper", t: "Triceps", place: "mr", tone: "deep" },
+        ],
+        build: posePlankUpDown,
+      },
+    ],
+  },
+  {
+    id: "twists",
+    title: "Russian twists",
+    kicker: "Hold the lean, then turn",
+    target: "Obliques, abs",
+    color: "#d6457f",
+    ink: "#a8295c",
+    exercises: [
+      {
+        id: "v-sit-hold",
+        n: 1,
+        stage: "Basics",
+        name: "V-sit hold",
+        dose: "3 × 20–30 sec",
+        cue: "Sit tall. Lean back until the abs work, then lift the feet.",
+        marks: [
+          { on: "abs", t: "Abs", place: "tl" },
+          { on: "near.thigh", t: "Hip flexors", place: "tr", tone: "deep" },
+        ],
+        build: poseVSit,
+      },
+      {
+        id: "twist-feet-down",
+        n: 2,
+        stage: "Basics",
+        name: "Russian twist, feet down",
+        dose: "3 × 10 each side",
+        cue: "Heels down, chest tall. Turn the ribs, not just the arms. Touch by each hip.",
+        marks: [{ on: "abs", t: "Obliques", place: "tl" }],
+        build: poseTwistFeetDown,
+      },
+      {
+        id: "twist-feet-up",
+        n: 3,
+        stage: "Build",
+        name: "Russian twist, feet up",
+        dose: "3 × 12 each side",
+        cue: "Feet off the floor and still. Slow turns, exhale on each touch.",
+        marks: [
+          { on: "abs", t: "Obliques", place: "tl" },
+          { on: "near.thigh", t: "Hip flexors", place: "tr", tone: "deep" },
+        ],
+        build: poseTwistFeetUp,
+      },
+      {
+        id: "medball-twist",
+        n: 4,
+        stage: "Build",
+        name: "Med-ball Russian twist",
+        dose: "3 × 10 each side",
+        cue: "Light ball, 2–4 kg. Same slow turn. Add weight only when the feet stay still.",
+        marks: [
+          { on: "abs", t: "Obliques", place: "tl" },
+          { on: "near.thigh", t: "Hip flexors", place: "tr", tone: "deep" },
+        ],
+        build: poseMedballTwist,
+      },
+    ],
+  },
 ];
 
 // mids are in-between poses for the animation only, start to finish.
@@ -744,6 +869,178 @@ function poseGoblet(color, marks, marker) {
     near: { hip: 8, knee: 8, shoulder: 70, elbow: 100, foot: 0 },
     far: { hip: 6, knee: 6, foot: 0 },
   }, {});
+}
+
+// Planks: the forearms or hands sit at the toes' height, so both touch the floor.
+const PLANK_LEGS = { hip: -82, knee: 0, foot: 70 };
+const FOREARMS = { shoulder: 0, elbow: 90 };
+
+function poseDeadBug(color, marks, marker) {
+  const table = { hip: 180, knee: 90, foot: 0 };
+  return phases({
+    color,
+    marks,
+    marker,
+    face: 1,
+    lie: true,
+    hip: [140, 120],
+    torso: -89,
+    floor: 186,
+    gap: 4,
+    near: { ...table, shoulder: 180, elbow: 0 },
+    far: { ...table, shoulder: 180, elbow: 0 },
+  }, {}, {
+    near: { ...table, shoulder: 275, elbow: 0 },
+    far: { hip: 98, knee: 0, foot: 0, shoulder: 180, elbow: 0 },
+  });
+}
+
+function poseForearmPlank(color, marks, marker) {
+  const knees = { hip: -81, knee: 9, foot: 180 };
+  return phases({
+    color,
+    marks,
+    marker,
+    face: 1,
+    hip: [110, 120],
+    floor: 186,
+    gap: 4,
+  }, {
+    torso: 62,
+    near: { ...knees, ...FOREARMS },
+    far: { ...knees, ...FOREARMS },
+  }, {
+    torso: 82,
+    near: { ...PLANK_LEGS, ...FOREARMS },
+    far: { ...PLANK_LEGS, ...FOREARMS },
+  }, [{
+    torso: 74,
+    near: { hip: -82, knee: 6, foot: 140, ...FOREARMS },
+    far: { hip: -82, knee: 6, foot: 140, ...FOREARMS },
+  }]);
+}
+
+function poseSidePlank(color, marks, marker) {
+  // Front view tipped onto the right forearm. Left is the top side.
+  return phases({
+    view: "front",
+    color,
+    marks,
+    marker,
+    turn: 74,
+    lie: true,
+    hip: [130, 100],
+    stance: 4,
+    floor: 186,
+    right: { abd: 0, knee: 0, out: 74, elbow: -90, foot: 106 },
+  }, {
+    left: { abd: 0, knee: 0, out: 20, elbow: 120, foot: 74 },
+  }, {
+    left: { abd: 0, knee: 0, out: 106, elbow: 0, foot: 74 },
+  });
+}
+
+function poseShoulderTap(color, marks, marker) {
+  const legs = { hip: -72, knee: 0, foot: 75 };
+  return phases({
+    color,
+    marks,
+    marker,
+    face: 1,
+    hip: [110, 120],
+    torso: 72,
+    floor: 186,
+    gap: 6,
+    far: { ...legs, shoulder: 0, elbow: 0 },
+  }, {
+    near: { ...legs, shoulder: 0, elbow: 0 },
+  }, {
+    near: { ...legs, shoulder: -25, elbow: 165 },
+  });
+}
+
+function posePlankUpDown(color, marks, marker) {
+  const legs = { hip: -72, knee: 0, foot: 75 };
+  return phases({
+    color,
+    marks,
+    marker,
+    face: 1,
+    hip: [110, 120],
+    floor: 186,
+    gap: 4,
+  }, {
+    torso: 82,
+    near: { ...PLANK_LEGS, ...FOREARMS },
+    far: { ...PLANK_LEGS, ...FOREARMS },
+  }, {
+    torso: 72,
+    near: { ...legs, shoulder: 0, elbow: 0 },
+    far: { ...legs, shoulder: 0, elbow: 0 },
+  }, [{
+    torso: 77,
+    near: { hip: -77, knee: 0, foot: 72, shoulder: 0, elbow: 57 },
+    far: { hip: -77, knee: 0, foot: 72, shoulder: 0, elbow: 57 },
+  }]);
+}
+
+// Twists sit on the floor, so the body rests on its hips like a lying pose.
+const SEAT = { face: 1, lie: true, hip: [110, 130], floor: 186, gap: 4 };
+const HEELS_DOWN = { hip: 140, knee: 110, foot: 0 };
+const FEET_UP = { hip: 125, knee: 35, foot: 0 };
+const HANDS_CHEST = { shoulder: 60, elbow: 70 };
+const HANDS_FLOOR = { shoulder: 34, elbow: 0 };
+
+function poseVSit(color, marks, marker) {
+  return phases({ ...SEAT, color, marks, marker }, {
+    torso: -10,
+    near: { ...HEELS_DOWN, shoulder: 90, elbow: 0 },
+    far: { ...HEELS_DOWN, shoulder: 90, elbow: 0 },
+  }, {
+    torso: -38,
+    near: { ...FEET_UP, shoulder: 95, elbow: 0 },
+    far: { ...FEET_UP, shoulder: 95, elbow: 0 },
+  });
+}
+
+function poseTwistFeetDown(color, marks, marker) {
+  return phases({ ...SEAT, color, marks, marker, torso: -35 }, {
+    near: { ...HEELS_DOWN, ...HANDS_CHEST },
+    far: { ...HEELS_DOWN, ...HANDS_CHEST },
+  }, {
+    near: { ...HEELS_DOWN, ...HANDS_FLOOR },
+    far: { ...HEELS_DOWN, ...HANDS_FLOOR },
+  });
+}
+
+function poseTwistFeetUp(color, marks, marker) {
+  return phases({ ...SEAT, color, marks, marker, torso: -38 }, {
+    near: { ...FEET_UP, ...HANDS_CHEST },
+    far: { ...FEET_UP, ...HANDS_CHEST },
+  }, {
+    near: { ...FEET_UP, ...HANDS_FLOOR },
+    far: { ...FEET_UP, ...HANDS_FLOOR },
+  });
+}
+
+function poseMedballTwist(color, marks, marker) {
+  return phases({
+    ...SEAT,
+    color,
+    marks,
+    marker,
+    torso: -38,
+    front(j) {
+      const at = along(j.near.wrist, j.far.wrist, 0.5);
+      return medball(at[0] + 4 * (j.scale || 1), at[1] - 3 * (j.scale || 1), 10 * (j.scale || 1));
+    },
+  }, {
+    near: { ...FEET_UP, ...HANDS_CHEST },
+    far: { ...FEET_UP, ...HANDS_CHEST },
+  }, {
+    near: { ...FEET_UP, ...HANDS_FLOOR },
+    far: { ...FEET_UP, ...HANDS_FLOOR },
+  });
 }
 
 function esc(value) {
