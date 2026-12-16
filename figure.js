@@ -463,9 +463,9 @@ function soleOf(joints, spec) {
     return Math.min(...arms.map((limb) => limb.wrist[1])) + (spec.drop || 183) * (joints.scale || 1);
   }
   // A lying body rests on its legs, not on its soles.
-  return spec.lie
-    ? Math.max(...limbs.flatMap((limb) => [limb.hip, limb.knee, limb.ankle, limb.toe].map((p) => p[1]))) - 4
-    : Math.max(...limbs.map((limb) => Math.max(limb.ankle[1], limb.toe[1])));
+  if (spec.lie) return Math.max(...limbs.flatMap((limb) => [limb.hip, limb.knee, limb.ankle, limb.toe].map((p) => p[1]))) - 4;
+  // lift: the lowest foot stands this high above the floor, on a box.
+  return Math.max(...limbs.map((limb) => Math.max(limb.ankle[1], limb.toe[1]))) + (spec.lift || 0) * (joints.scale || 1);
 }
 
 // Motion: blend poses and keep one frame and one floor for every step,
