@@ -431,6 +431,81 @@ const categories = [
       },
     ],
   },
+  {
+    id: "push-ups",
+    title: "Push-ups",
+    kicker: "Hands high, then down to the floor",
+    target: "Chest, triceps, core",
+    color: "#8d6e63",
+    ink: "#5d4037",
+    exercises: [
+      {
+        id: "incline-pushup",
+        n: 1,
+        stage: "Basics",
+        name: "Incline push-up",
+        dose: "3 × 8–12",
+        cue: "Hands on a box or bench. Body in one line. Lower the chest to the edge.",
+        marks: [
+          { on: "chest", t: "Chest", place: "tl" },
+          { on: "near.upper", t: "Triceps", place: "br", tone: "deep" },
+        ],
+        build: poseInclinePushup,
+      },
+      {
+        id: "knee-pushup",
+        n: 2,
+        stage: "Basics",
+        name: "Knee push-up",
+        dose: "3 × 8–12",
+        cue: "Knees down, hips in line with the shoulders. Chest between the hands.",
+        marks: [
+          { on: "chest", t: "Chest", place: "tl" },
+          { on: "near.upper", t: "Triceps", place: "br", tone: "deep" },
+        ],
+        build: poseKneePushup,
+      },
+      {
+        id: "pushup-negative",
+        n: 3,
+        stage: "Basics",
+        name: "Push-up negative",
+        dose: "3 × 5, 3–4 sec down",
+        cue: "Start at the top. Lower slowly in one line. Knees down to come back up.",
+        marks: [
+          { on: "chest", t: "Chest", place: "tl" },
+          { on: "near.upper", t: "Triceps", place: "br", tone: "deep" },
+        ],
+        build: posePushup,
+      },
+      {
+        id: "pushup",
+        n: 4,
+        stage: "Build",
+        name: "Push-up",
+        dose: "3 × 6–12",
+        cue: "Hands under the shoulders, elbows at about 45°. Chest to the floor, then press away.",
+        marks: [
+          { on: "chest", t: "Chest", place: "tl" },
+          { on: "near.upper", t: "Triceps", place: "br", tone: "deep" },
+        ],
+        build: posePushup,
+      },
+      {
+        id: "decline-pushup",
+        n: 5,
+        stage: "Build",
+        name: "Decline push-up",
+        dose: "3 × 6–10",
+        cue: "Feet on a box. Keep the hips up. Lower until the nose nearly touches.",
+        marks: [
+          { on: "chest", t: "Upper chest", place: "tr" },
+          { on: "near.upper", t: "Shoulders", place: "br", tone: "deep" },
+        ],
+        build: poseDeclinePushup,
+      },
+    ],
+  },
 ];
 
 // mids are in-between poses for the animation only, start to finish.
@@ -1041,6 +1116,51 @@ function poseMedballTwist(color, marks, marker) {
     near: { ...FEET_UP, ...HANDS_FLOOR },
     far: { ...FEET_UP, ...HANDS_FLOOR },
   });
+}
+
+// Push-ups: top, halfway, and bottom from one solve, so the hands stay put.
+// Hands sit just under the shoulder; elbows tuck back toward the feet.
+const ON_TOES = (t) => ({ hip: -t, knee: 0, foot: 75 });
+const ON_KNEES = (t) => ({ hip: -t, knee: 90 - t, foot: 180 });
+const ARMS_TOP = { shoulder: -2, elbow: 0 };
+const ARMS_MID = { shoulder: -45, elbow: 90 };
+const ARMS_LOW = { shoulder: -58, elbow: 119 };
+
+function pushupPhases(base, legs, [top, mid, low]) {
+  const pose = (t, arms) => ({ torso: t, near: { ...legs(t), ...arms }, far: { ...legs(t), ...arms } });
+  return phases({ face: 1, hip: [110, 120], floor: 186, gap: 5, ...base },
+    pose(top, ARMS_TOP), pose(low, ARMS_LOW), [pose(mid, ARMS_MID)]);
+}
+
+function poseInclinePushup(color, marks, marker) {
+  return pushupPhases({
+    color,
+    marks,
+    marker,
+    behind(j, ink, floorY) {
+      return box(j.near.wrist[0] + 4, j.near.wrist[1] + 3 * (j.scale || 1), floorY);
+    },
+  }, ON_TOES, [54, 62.8, 68.5]);
+}
+
+function poseKneePushup(color, marks, marker) {
+  return pushupPhases({ color, marks, marker }, ON_KNEES, [51, 63, 71.5]);
+}
+
+function posePushup(color, marks, marker) {
+  return pushupPhases({ color, marks, marker }, ON_TOES, [71, 78.8, 84]);
+}
+
+function poseDeclinePushup(color, marks, marker) {
+  return pushupPhases({
+    color,
+    marks,
+    marker,
+    ground: "hands",
+    behind(j, ink, floorY) {
+      return box(j.near.ankle[0] + 2, j.near.toe[1] + 3 * (j.scale || 1), floorY);
+    },
+  }, ON_TOES, [89, 96.5, 101.5]);
 }
 
 function esc(value) {
