@@ -341,6 +341,11 @@ function box(x, top, floorY, w = 36) {
   return `<rect x="${n(x - w / 2)}" y="${n(top)}" width="${n(w)}" height="${n(Math.max(floorY - top, 4))}" rx="2.5" fill="#ece6da" stroke="#b9b1a3" stroke-width="1.6"/><line x1="${n(x - w / 2 + 4)}" y1="${n(top + 5)}" x2="${n(x + w / 2 - 4)}" y2="${n(top + 5)}" stroke="#d6cebf" stroke-width="1.2"/>`;
 }
 
+// A wall the figure leans on; x is its face.
+function wall(x, floorY) {
+  return `<rect x="${n(x - 14)}" y="22" width="14" height="${n(floorY - 22)}" fill="#ece6da"/><line x1="${n(x)}" y1="22" x2="${n(x)}" y2="${n(floorY)}" stroke="#b9b1a3" stroke-width="1.6"/>`;
+}
+
 // A bar seen end-on, held up by one upright that stands on the floor.
 function pullBar(at, floorY, postX, s = 1) {
   const top = at[1] - 12 * s;

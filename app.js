@@ -578,6 +578,78 @@ const categories = [
       },
     ],
   },
+  {
+    id: "squats",
+    title: "Squats",
+    kicker: "Sit back, then go deeper",
+    target: "Quads, glutes",
+    color: "#9e9d24",
+    ink: "#6b6a10",
+    exercises: [
+      {
+        id: "wall-sit",
+        n: 1,
+        stage: "Basics",
+        name: "Wall sit",
+        dose: "3 × 30–45 sec",
+        cue: "Back flat on the wall. Slide down until the thighs are level. Knees over the ankles.",
+        marks: [{ on: "near.thigh", t: "Quads", place: "tr" }],
+        build: poseWallSit,
+      },
+      {
+        id: "box-squat",
+        n: 2,
+        stage: "Basics",
+        name: "Box squat",
+        dose: "3 × 10",
+        cue: "Feet shoulder-width. Sit back until you touch the box, then stand. Don't flop down.",
+        marks: [
+          { on: "near.thigh", t: "Quads", place: "tr" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseBoxSquat,
+      },
+      {
+        id: "air-squat",
+        n: 3,
+        stage: "Basics",
+        name: "Bodyweight squat",
+        dose: "3 × 12–15",
+        cue: "Arms forward, chest up. Knees track the toes. Hips just below the knees.",
+        marks: [
+          { on: "near.thigh", t: "Quads", place: "tr" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseAirSquat,
+      },
+      {
+        id: "split-squat",
+        n: 4,
+        stage: "Build",
+        name: "Split squat",
+        dose: "3 × 8 each leg",
+        cue: "Long stance. Drop the back knee straight down. Front heel stays down.",
+        marks: [
+          { on: "near.thigh", t: "Quads", place: "tr" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseSplitSquat,
+      },
+      {
+        id: "bulgarian-split-squat",
+        n: 5,
+        stage: "Build",
+        name: "Bulgarian split squat",
+        dose: "3 × 6–8 each leg",
+        cue: "Rear foot on a bench. Most of the weight on the front leg. Lower until the front thigh is level.",
+        marks: [
+          { on: "near.thigh", t: "Quads", place: "tr" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseBulgarianSquat,
+      },
+    ],
+  },
 ];
 
 // mids are in-between poses for the animation only, start to finish.
@@ -1311,6 +1383,89 @@ function poseInvertedRow(color, marks, marker) {
   }, row([128.4, 141], 82.5, { shoulder: 213, elbow: 0 }),
   row([120.9, 117.6], 62, { shoulder: 315, elbow: -143 }),
   [row([125.7, 129], 72.25, { shoulder: 271, elbow: -99.5 })]);
+}
+
+// Squats: each pose is placed so the front ankle stays on one spot, so the
+// feet stay planted while the hips move.
+const SQ_ARMS_DOWN = { shoulder: 0, elbow: 10 };
+const SQ_ARMS_OUT = { shoulder: 90, elbow: 0 };
+
+function squatPose(hip, torso, legs, arms) {
+  return { hip, torso, near: { ...legs, foot: 0, ...arms }, far: { ...legs, foot: 0, ...arms } };
+}
+
+const SQ_STAND = squatPose([130, 101], 0, { hip: 0, knee: 0 }, SQ_ARMS_DOWN);
+
+function poseWallSit(color, marks, marker) {
+  return phases({
+    color,
+    marks,
+    marker,
+    face: 1,
+    floor: 186,
+    behind(j, ink, floorY) {
+      return wall(j.near.ankle[0] - 43 * (j.scale || 1), floorY);
+    },
+  }, squatPose([94.1, 111.1], 0, { hip: 31.4, knee: 0 }, SQ_ARMS_DOWN),
+  squatPose([94, 137], 0, { hip: 90, knee: 90 }, SQ_ARMS_DOWN),
+  [squatPose([89.7, 120.6], 0, { hip: 60.7, knee: 45 }, SQ_ARMS_DOWN)]);
+}
+
+function poseBoxSquat(color, marks, marker) {
+  return phases({
+    color,
+    marks,
+    marker,
+    face: 1,
+    floor: 186,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return box(j.near.ankle[0] - 34 * s, floorY - 39 * s, floorY);
+    },
+  }, SQ_STAND,
+  squatPose([99.8, 136.2], 30, { hip: 88, knee: 98 }, SQ_ARMS_OUT),
+  [squatPose([107.6, 112.2], 16, { hip: 46, knee: 52 }, { shoulder: 50, elbow: 0 })]);
+}
+
+function poseAirSquat(color, marks, marker) {
+  return phases({ color, marks, marker, face: 1, floor: 186 }, SQ_STAND,
+    squatPose([106.6, 143.2], 36, { hip: 96, knee: 118 }, SQ_ARMS_OUT),
+    [squatPose([109.3, 114.6], 18, { hip: 50, knee: 62 }, { shoulder: 50, elbow: 0 })]);
+}
+
+// Split stances: front leg near, back leg far, both feet fixed by the solve.
+function splitPose(hip, torso, front, back, backFoot) {
+  return {
+    hip,
+    torso,
+    near: { ...front, foot: 0, ...SQ_ARMS_DOWN },
+    far: { ...back, foot: backFoot, ...SQ_ARMS_DOWN },
+  };
+}
+
+function poseSplitSquat(color, marks, marker) {
+  return phases({ color, marks, marker, face: 1, floor: 186, gap: 4 },
+    splitPose([96, 112], 0, { hip: 42.8, knee: 26 }, { hip: 4, knee: 79.8 }, 60),
+    splitPose([96, 138], 0, { hip: 91.5, knee: 94.9 }, { hip: -2.9, knee: 120.1 }, 60),
+    [splitPose([96, 125], 0, { hip: 70.5, knee: 70.4 }, { hip: 5, knee: 103.5 }, 60)]);
+}
+
+function poseBulgarianSquat(color, marks, marker) {
+  return phases({
+    color,
+    marks,
+    marker,
+    face: 1,
+    floor: 186,
+    gap: 4,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      const foot = j.far;
+      return box((foot.ankle[0] + foot.toe[0]) / 2, Math.max(foot.ankle[1], foot.toe[1]) + 3 * s, floorY);
+    },
+  }, splitPose([95, 111], 8, { hip: 36.6, knee: 12.4 }, { hip: -0.2, knee: 118.8 }, 172),
+  splitPose([95, 138], 8, { hip: 91.6, knee: 93.3 }, { hip: -44.3, knee: 129 }, 172),
+  [splitPose([95, 124.5], 8, { hip: 69.6, knee: 67.5 }, { hip: -18, knee: 129.2 }, 172)]);
 }
 
 function esc(value) {
