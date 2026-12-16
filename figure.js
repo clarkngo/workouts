@@ -336,6 +336,11 @@ function kettlebell(x, y, s = 1) {
   return `<g transform="translate(${n(x)} ${n(y)}) scale(${s})"><path d="M-9 8 C-9 -6 9 -6 9 8" fill="none" stroke="#2a3038" stroke-width="3.3" stroke-linecap="round"/><path d="M-9 8 H9" stroke="#2a3038" stroke-width="3.2" stroke-linecap="round"/><circle cx="0" cy="20" r="13" fill="#2a3038"/><path d="M-4 18 Q0 13 4 18" fill="none" stroke="#9aa3ab" stroke-width="1.4"/></g>`;
 }
 
+// A plyo box or bench, from its top down to the floor.
+function box(x, top, floorY, w = 36) {
+  return `<rect x="${n(x - w / 2)}" y="${n(top)}" width="${n(w)}" height="${n(Math.max(floorY - top, 4))}" rx="2.5" fill="#ece6da" stroke="#b9b1a3" stroke-width="1.6"/><line x1="${n(x - w / 2 + 4)}" y1="${n(top + 5)}" x2="${n(x + w / 2 - 4)}" y2="${n(top + 5)}" stroke="#d6cebf" stroke-width="1.2"/>`;
+}
+
 function cableRig(post, end, color) {
   const x = post[0];
   const y = post[1];
@@ -436,6 +441,11 @@ function drawBody(joints) {
 
 function soleOf(joints, spec) {
   const limbs = [joints.near, joints.drawFarLeg === false ? null : joints.far, joints.left, joints.right].filter((limb) => limb && limb.ankle);
+  // Feet up on a box: the hands are on the floor.
+  if (spec.ground === "hands") {
+    const arms = [joints.near, joints.drawFarArm === false ? null : joints.far].filter((limb) => limb && limb.wrist);
+    return Math.max(...arms.map((limb) => limb.wrist[1]));
+  }
   // A lying body rests on its legs, not on its soles.
   return spec.lie
     ? Math.max(...limbs.flatMap((limb) => [limb.hip, limb.knee, limb.ankle, limb.toe].map((p) => p[1]))) - 4
