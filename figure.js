@@ -267,6 +267,7 @@ function markSegment(joints, mark) {
     const face = joints.face || 1;
     return [joints.hip, tip(joints.hip, -face * 14, -6)];
   }
+  if (on === "abs") return [along(joints.shoulder, joints.hip, 0.5), along(joints.shoulder, joints.hip, 0.9)];
   if (on === "chest") return [along(joints.shoulder, joints.hip, 0.12), along(joints.shoulder, joints.hip, 0.48)];
   const [side, bone] = on.split(".");
   const limb = joints[side];
