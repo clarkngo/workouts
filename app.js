@@ -725,6 +725,81 @@ const categories = [
       },
     ],
   },
+  {
+    id: "deadlifts",
+    title: "Deadlifts",
+    kicker: "Hinge first, then load it",
+    target: "Glutes, hamstrings, back",
+    color: "#8e24aa",
+    ink: "#6a1b9a",
+    exercises: [
+      {
+        id: "wall-hinge",
+        n: 1,
+        stage: "Basics",
+        name: "Wall hip hinge",
+        dose: "3 × 10",
+        cue: "Stand a foot from a wall. Push the hips back to touch it. Soft knees, flat back.",
+        marks: [
+          { on: "near.thigh", t: "Hamstrings", place: "bl" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseWallHinge,
+      },
+      {
+        id: "kb-deadlift",
+        n: 2,
+        stage: "Basics",
+        name: "Kettlebell deadlift",
+        dose: "3 × 8",
+        cue: "Bell between the feet. Hips back, flat back, grip it. Stand tall by pushing the floor away.",
+        marks: [
+          { on: "hip", t: "Glutes", place: "tl" },
+          { on: "near.thigh", t: "Hamstrings", place: "bl", tone: "deep" },
+        ],
+        build: poseKbDeadlift,
+      },
+      {
+        id: "rdl",
+        n: 3,
+        stage: "Build",
+        name: "Romanian deadlift",
+        dose: "3 × 8",
+        cue: "Start standing. Slide the weight down the thighs, hips back, until the hamstrings pull. Knees stay soft.",
+        marks: [
+          { on: "near.thigh", t: "Hamstrings", place: "bl" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseRdl,
+      },
+      {
+        id: "single-leg-rdl",
+        n: 4,
+        stage: "Build",
+        name: "Single-leg RDL",
+        dose: "3 × 6 each leg",
+        cue: "Stand on one leg. Hinge forward as the back leg lifts in one line. Hips stay square.",
+        marks: [
+          { on: "near.thigh", t: "Hamstrings", place: "ml" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseSingleLegRdl,
+      },
+      {
+        id: "barbell-deadlift",
+        n: 5,
+        stage: "Build",
+        name: "Barbell deadlift",
+        dose: "5 × 3–5",
+        cue: "Bar over mid-foot. Hips down, chest up, back flat. Push the floor away; the bar stays on the legs.",
+        marks: [
+          { on: "hip", t: "Glutes", place: "tl" },
+          { on: "chest", t: "Back", place: "tr", tone: "deep" },
+        ],
+        build: poseBarbellDeadlift,
+      },
+    ],
+  },
 ];
 
 // mids are in-between poses for the animation only, start to finish.
@@ -1604,6 +1679,88 @@ function poseWalkingLunge(color, marks, marker) {
     LUNGE_LOW,
     lungePose([171, 138], 0, { hip: -8, knee: 112.3, foot: 60 }, { hip: 92.3, knee: 81.8, foot: 0 }),
     [lungePose([140, 104], 2, { hip: 35, knee: 79.6, foot: 60 }, { hip: 50, knee: 80, foot: 20 })]);
+}
+
+// Deadlifts: the hips move and the feet stay planted; arms hang straight down
+// so the weight rises and lowers in a straight line over the feet.
+const HANG = { shoulder: 0, elbow: 0 };
+
+function hingePose(hip, torso, legs, arms = HANG) {
+  return { hip, torso, near: { ...legs, foot: 0, ...arms }, far: { ...legs, foot: 0, ...arms } };
+}
+
+const DL_STAND = hingePose([130, 101], 0, { hip: 0, knee: 0 });
+
+function holdingBell(color, marks, marker) {
+  return {
+    color,
+    marks,
+    marker,
+    face: 1,
+    floor: 186,
+    front(j) {
+      const s = j.scale || 1;
+      return kettlebell(j.near.wrist[0], j.near.wrist[1] - 2 * s, 0.9 * s);
+    },
+  };
+}
+
+function poseWallHinge(color, marks, marker) {
+  return phases({
+    color,
+    marks,
+    marker,
+    face: 1,
+    floor: 186,
+    behind(j, ink, floorY) {
+      return wall(j.near.ankle[0] - 32 * (j.scale || 1), floorY);
+    },
+  }, DL_STAND,
+  hingePose([106, 107.4], 65, { hip: 34.1, knee: 27.4 }),
+  [hingePose([116, 104], 35, { hip: 23.5, knee: 24.2 })]);
+}
+
+function poseKbDeadlift(color, marks, marker) {
+  return phases(holdingBell(color, marks, marker),
+    hingePose([102.1, 132.9], 45, { hip: 82, knee: 95.6 }),
+    DL_STAND,
+    [hingePose([114.5, 127.9], 24, { hip: 66.8, knee: 99 })]);
+}
+
+function poseRdl(color, marks, marker) {
+  return phases(holdingBell(color, marks, marker), DL_STAND,
+    hingePose([100, 110], 70, { hip: 39.5, knee: 27.1 }),
+    [hingePose([114, 104], 36, { hip: 23.4, knee: 20.4 })]);
+}
+
+function poseSingleLegRdl(color, marks, marker) {
+  // Stand on the near leg; the far leg swings back in line with the torso.
+  const pose = (hip, torso, stance, back) => ({
+    hip,
+    torso,
+    near: { ...stance, foot: 0, ...HANG },
+    far: { ...back, ...HANG },
+  });
+  return phases({ color, marks, marker, face: 1, floor: 186, gap: 4 },
+    pose([128, 101], 4, { hip: 1.7, knee: 0 }, { hip: -15, knee: 40, foot: 40 }),
+    pose([112, 104], 80, { hip: 22.4, knee: 15 }, { hip: -80, knee: 0, foot: 90 }),
+    [pose([120, 102], 42, { hip: 13.2, knee: 10.1 }, { hip: -45, knee: 15, foot: 60 })]);
+}
+
+function poseBarbellDeadlift(color, marks, marker) {
+  return phases({
+    color,
+    marks,
+    marker,
+    face: 1,
+    floor: 186,
+    behind(j) {
+      const s = j.scale || 1;
+      return plate(j.near.wrist[0], j.near.wrist[1], 22 * s);
+    },
+  }, hingePose([97.7, 132.5], 55, { hip: 82.5, knee: 88.4 }),
+  DL_STAND,
+  [hingePose([111.5, 130.4], 28, { hip: 72.8, knee: 101.5 })]);
 }
 
 function esc(value) {
