@@ -650,6 +650,81 @@ const categories = [
       },
     ],
   },
+  {
+    id: "lunges",
+    title: "Lunges",
+    kicker: "Step, balance, then travel",
+    target: "Quads, glutes, balance",
+    color: "#00796b",
+    ink: "#004d40",
+    exercises: [
+      {
+        id: "step-up",
+        n: 1,
+        stage: "Basics",
+        name: "Step-up",
+        dose: "3 × 8 each leg",
+        cue: "Whole foot on a knee-high box. Drive through that heel. Don't push off the back foot.",
+        marks: [
+          { on: "near.thigh", t: "Quads", place: "ml" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseStepUp,
+      },
+      {
+        id: "reverse-lunge",
+        n: 2,
+        stage: "Basics",
+        name: "Reverse lunge",
+        dose: "3 × 8 each leg",
+        cue: "Step back, drop the back knee toward the floor. Push through the front heel to stand.",
+        marks: [
+          { on: "near.thigh", t: "Quads", place: "tr" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseReverseLunge,
+      },
+      {
+        id: "forward-lunge",
+        n: 3,
+        stage: "Build",
+        name: "Forward lunge",
+        dose: "3 × 8 each leg",
+        cue: "Step out long. Land heel first, then sink. Push back to the start in one move.",
+        marks: [
+          { on: "near.thigh", t: "Quads", place: "tr" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseForwardLunge,
+      },
+      {
+        id: "lunge-knee-drive",
+        n: 4,
+        stage: "Build",
+        name: "Reverse lunge to knee drive",
+        dose: "3 × 6 each leg",
+        cue: "From the bottom of the lunge, stand and drive the back knee up. Hold one second.",
+        marks: [
+          { on: "hip", t: "Glutes", place: "tl" },
+          { on: "far.thigh", t: "Hip flexors", place: "tr", tone: "deep" },
+        ],
+        build: poseLungeKneeDrive,
+      },
+      {
+        id: "walking-lunge",
+        n: 5,
+        stage: "Build",
+        name: "Walking lunge",
+        dose: "2 × 10 each leg",
+        cue: "Stand through the front leg and step straight into the next lunge. Chest stays tall.",
+        marks: [
+          { on: "far.thigh", t: "Quads", place: "tr" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseWalkingLunge,
+      },
+    ],
+  },
 ];
 
 // mids are in-between poses for the animation only, start to finish.
@@ -1466,6 +1541,69 @@ function poseBulgarianSquat(color, marks, marker) {
   }, splitPose([95, 111], 8, { hip: 36.6, knee: 12.4 }, { hip: -0.2, knee: 118.8 }, 172),
   splitPose([95, 138], 8, { hip: 91.6, knee: 93.3 }, { hip: -44.3, knee: 129 }, 172),
   [splitPose([95, 124.5], 8, { hip: 69.6, knee: 67.5 }, { hip: -18, knee: 129.2 }, 172)]);
+}
+
+// Lunges: angles come from a two-bone solve, so each planted foot stays on
+// its spot and only the stepping foot moves.
+const LUNGE_ARMS = { shoulder: 0, elbow: 10 };
+
+function lungePose(hip, torso, near, far, arms = {}) {
+  return {
+    hip,
+    torso,
+    near: { ...near, ...LUNGE_ARMS, ...arms.near },
+    far: { ...far, ...LUNGE_ARMS, ...arms.far },
+  };
+}
+
+// Front foot flat at the ankle spot, back foot up on its toes.
+const LUNGE_LOW = lungePose([96, 138], 0, { hip: 91.5, knee: 94.9, foot: 0 }, { hip: -2.9, knee: 120.1, foot: 60 });
+const DRIVE_ARMS = { near: { shoulder: 60, elbow: 70 }, far: { shoulder: -30, elbow: 60 } };
+
+function poseStepUp(color, marks, marker) {
+  return phases({
+    color,
+    marks,
+    marker,
+    face: 1,
+    floor: 186,
+    gap: 4,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return box((j.near.ankle[0] + j.near.toe[0]) / 2 - 2 * s, floorY - 40 * s, floorY, 40);
+    },
+  }, lungePose([108, 104], 10, { hip: 85.1, knee: 110, foot: 0 }, { hip: 9.3, knee: 36.1, foot: 0 }),
+  { ...lungePose([130, 68], 0, { hip: 0, knee: 0, foot: 0 }, { hip: 85, knee: 90, foot: 30 }, DRIVE_ARMS), lift: 33 },
+  [{ ...lungePose([122, 84], 5, { hip: 45.6, knee: 78.1, foot: 0 }, { hip: -10, knee: 50, foot: 40 }), lift: 23 }]);
+}
+
+function poseReverseLunge(color, marks, marker) {
+  return phases({ color, marks, marker, face: 1, floor: 186, gap: 4 },
+    lungePose([130, 101], 0, { hip: 0, knee: 0, foot: 0 }, { hip: 0, knee: 0, foot: 0 }),
+    LUNGE_LOW,
+    [lungePose([113, 116], 4, { hip: 50.6, knee: 69.8, foot: 0 }, { hip: -22, knee: 55, foot: 40 })]);
+}
+
+function poseForwardLunge(color, marks, marker) {
+  return phases({ color, marks, marker, face: 1, floor: 186, gap: 4 },
+    lungePose([59, 101], 0, { hip: 0, knee: 0, foot: 0 }, { hip: 0, knee: 0, foot: 0 }),
+    LUNGE_LOW,
+    [lungePose([78, 112], 4, { hip: 60, knee: 60, foot: 10 }, { hip: 24.9, knee: 85.2, foot: 30 })]);
+}
+
+function poseLungeKneeDrive(color, marks, marker) {
+  return phases({ color, marks, marker, face: 1, floor: 186, gap: 4 },
+    LUNGE_LOW,
+    lungePose([128, 101], 0, { hip: 1.7, knee: 0, foot: 0 }, { hip: 90, knee: 90, foot: 30 }, DRIVE_ARMS),
+    [lungePose([118, 112], 4, { hip: 41.1, knee: 61.8, foot: 0 }, { hip: 5, knee: 85, foot: 45 })]);
+}
+
+function poseWalkingLunge(color, marks, marker) {
+  // The back foot swings through and becomes the front foot of the next lunge.
+  return phases({ color, marks, marker, face: 1, floor: 186, gap: 4 },
+    LUNGE_LOW,
+    lungePose([171, 138], 0, { hip: -8, knee: 112.3, foot: 60 }, { hip: 92.3, knee: 81.8, foot: 0 }),
+    [lungePose([140, 104], 2, { hip: 35, knee: 79.6, foot: 60 }, { hip: 50, knee: 80, foot: 20 })]);
 }
 
 function esc(value) {
