@@ -23,6 +23,11 @@
     <p id="status" class="visually-hidden" aria-live="polite"></p>
     <main id="routines"></main>
     <footer class="colophon">
+      <div id="votes" class="votes-saved" hidden>
+        <p id="votes-count"></p>
+        <button type="button" id="votes-copy">Copy votes</button>
+        <button type="button" id="votes-clear">Clear</button>
+      </div>
       <p>Doses are a starting point. Stay in a range you control.</p>
       <p>Built by <a href="https://www.linkedin.com/in/clarkngo/" rel="noopener noreferrer" target="_blank">Clark Ngo</a></p>
     </footer>
@@ -30,8 +35,13 @@
   <dialog id="player" class="player" aria-label="Session player">
     <div class="player-top">
       <p class="player-title"></p>
+      <button type="button" class="player-music">Play music</button>
       <p class="player-count"></p>
       <button type="button" class="player-close" aria-label="Close session">✕</button>
+    </div>
+    <div class="player-tunes" hidden>
+      <div class="player-frame"><div class="player-embed"></div></div>
+      <a class="player-spotify" target="_blank" rel="noopener noreferrer">Open in Spotify</a>
     </div>
     <div class="slides"></div>
     <div class="player-timer">
@@ -48,6 +58,8 @@
   </dialog>
   <script src="figure.js"></script>
   <script src="session.js"></script>
+  <script src="music.js"></script>
+  <script src="votes.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
