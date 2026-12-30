@@ -354,6 +354,14 @@ function box(x, top, floorY, w = 36) {
   return `<rect x="${n(x - w / 2)}" y="${n(top)}" width="${n(w)}" height="${n(Math.max(floorY - top, 4))}" rx="2.5" fill="#ece6da" stroke="#b9b1a3" stroke-width="1.6"/><line x1="${n(x - w / 2 + 4)}" y1="${n(top + 5)}" x2="${n(x + w / 2 - 4)}" y2="${n(top + 5)}" stroke="#d6cebf" stroke-width="1.2"/>`;
 }
 
+// A folding ab machine from the side: a low padded base, and a sprung arm with
+// a foam bar that turns on the hinge. dir is the way the base runs from it.
+function abMachine(hinge, bar, floorY, dir, s = 1) {
+  const x = Math.min(hinge[0], hinge[0] + dir * 52 * s);
+  const mid = [(hinge[0] + bar[0]) / 2 + dir * 5 * s, (hinge[1] + bar[1]) / 2 + 7 * s];
+  return `<rect x="${n(x)}" y="${n(floorY - 6 * s)}" width="${n(52 * s)}" height="${n(5 * s)}" rx="2" fill="#8b949d"/><rect x="${n(x + 4 * s)}" y="${n(floorY - 10 * s)}" width="${n(44 * s)}" height="${n(5 * s)}" rx="2" fill="#2a3038"/><path d="M${n(hinge[0])} ${n(hinge[1])} Q${n(mid[0])} ${n(mid[1])} ${n(bar[0])} ${n(bar[1])}" fill="none" stroke="#6b747d" stroke-width="${n(4 * s)}" stroke-linecap="round"/><circle cx="${n(hinge[0])}" cy="${n(hinge[1])}" r="${n(5 * s)}" fill="#1e9bd7"/><circle cx="${n(bar[0])}" cy="${n(bar[1])}" r="${n(7 * s)}" fill="#3d444c" stroke="${BODY}" stroke-width="1.4"/><circle cx="${n(bar[0])}" cy="${n(bar[1])}" r="${n(2 * s)}" fill="#1e9bd7"/>`;
+}
+
 // A loaded barbell seen end-on: the plate, with the bar at its hub.
 function plate(x, y, r) {
   return `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="#2a3038"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.72)}" fill="none" stroke="#4d565f" stroke-width="1.4"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(Math.max(2.5, r * 0.16))}" fill="#9aa3ab"/>`;
@@ -482,6 +490,8 @@ function soleOf(joints, spec) {
     const arms = [joints.near, joints.drawFarArm === false ? null : joints.far, joints.left, joints.right].filter((limb) => limb && limb.wrist);
     return Math.max(...arms.map((limb) => limb.wrist[1]));
   }
+  // Sitting on something: the floor sits a fixed drop below the hips.
+  if (spec.ground === "hip") return joints.hip[1] + spec.drop * (joints.scale || 1);
   // Hanging from a bar: the floor sits a fixed drop below the hands.
   if (spec.ground === "bar") {
     const arms = [joints.near, joints.drawFarArm === false ? null : joints.far].filter((limb) => limb && limb.wrist);

@@ -1153,6 +1153,99 @@ const sessions = [
       build: poseRollerWallSlide,
     },
   ]),
+  session({
+    id: "machine-30",
+    title: "Ab machine",
+    gear: "folding ab machine and a chair",
+    target: "Abs, chest, triceps, glutes",
+    note: "Beginner level. Use the lowest setting, the same on both sides, and check the pins are locked. Once a day at most. Stop if anything hurts.",
+    color: "#1e9bd7",
+    ink: "#0f6696",
+  }, [
+    {
+      id: "march",
+      name: "Standing march",
+      time: [2, 45, 15],
+      cue: "Warm up off the machine. Lift one knee, then the other, and swing the arms.",
+      marks: [{ on: "near.thigh", t: "Hip flexors", place: "tr" }],
+      build: poseMarch,
+    },
+    {
+      id: "half-sit-up",
+      name: "Half sit-up",
+      time: [3, 30, 30],
+      cue: "Sit on the pad, bar across your back. Lean back halfway, then curl up. Hands off your neck.",
+      marks: [{ on: "abs", t: "Abs", place: "tr" }],
+      build: poseMachineHalfSitup,
+    },
+    {
+      id: "sit-up",
+      name: "Assisted sit-up",
+      time: [4, 20, 40],
+      cue: "Lean back slowly as far as you control. Let the bar help you back up. Breathe out as you rise.",
+      marks: [{ on: "abs", t: "Abs", place: "tr" }],
+      build: poseMachineSitup,
+    },
+    {
+      id: "bar-push-down",
+      name: "Seated bar push-down",
+      time: [3, 30, 30],
+      cue: "Sit on the pad, hands on the bar behind you. Push it down, then let it rise slowly.",
+      marks: [{ on: "near.upper", t: "Triceps", place: "tl" }],
+      build: poseMachinePushDown,
+    },
+    {
+      id: "ab-tuck",
+      name: "Chair ab tuck",
+      time: [3, 30, 30],
+      cue: "Sit on a sturdy chair, feet on the bar. Press it down, then let the knees rise slowly, belly tight.",
+      marks: [{ on: "abs", t: "Lower abs", place: "tl" }],
+      build: poseMachineTuck,
+    },
+    {
+      id: "push-up",
+      name: "Assisted push-up",
+      time: [4, 20, 40],
+      cue: "Bar under the chest, hands wide on the floor, knees down. Lower slowly; the bar helps lift you.",
+      marks: [
+        { on: "chest", t: "Chest", place: "tl" },
+        { on: "near.upper", t: "Triceps", place: "mr", tone: "deep" },
+      ],
+      build: poseMachinePushup,
+    },
+    {
+      id: "bridge",
+      name: "Hip bridge on the bar",
+      time: [3, 30, 30],
+      cue: "Hips on the bar, hands and feet on the floor. Squeeze the glutes to lift, then lower slowly.",
+      marks: [{ on: "hip", t: "Glutes", place: "tr" }],
+      build: poseMachineBridge,
+    },
+    {
+      id: "kneeling-press",
+      name: "Kneeling press-down",
+      time: [3, 30, 30],
+      cue: "Kneel behind the machine, hands on the bar. Press it down, then let it rise slowly.",
+      marks: [{ on: "near.upper", t: "Arms", place: "tr" }],
+      build: poseMachineKneelingPress,
+    },
+    {
+      id: "scissor-kick",
+      name: "Scissor kick",
+      time: [3, 20, 40],
+      cue: "Lean on the forearms, calves on the bar. Lift one leg, lower it, then switch. Small lifts are fine.",
+      marks: [{ on: "abs", t: "Abs", place: "tl" }],
+      build: poseMachineScissor,
+    },
+    {
+      id: "lean-hold",
+      name: "Lean-back hold",
+      time: [2, 20, 40],
+      cue: "Bar across your back. Lean back a little and hold still. Keep breathing.",
+      marks: [{ on: "abs", t: "Abs", place: "tr" }],
+      build: poseMachineLeanHold,
+    },
+  ]),
 ];
 
 const groups = [...categories, ...sessions];
@@ -2509,6 +2602,170 @@ function poseRollerWallSlide(color, marks, marker) {
       return wall(x - 15 * s, floorY) + roller(x, j.near.wrist[1], 15 * s);
     },
   }, pose(-6), pose(38));
+}
+
+function poseMarch(color, marks, marker) {
+  return phases({ color, marks, marker, face: 1, hip: [130, 101], torso: 0, floor: 186, gap: 4 }, {
+    near: { hip: 0, knee: 0, foot: 0, shoulder: 20, elbow: 60 },
+    far: { hip: 0, knee: 0, foot: 0, shoulder: -20, elbow: 60 },
+  }, {
+    near: { hip: 75, knee: 85, foot: 10, shoulder: -30, elbow: 60 },
+    far: { hip: 0, knee: 0, foot: 0, shoulder: 45, elbow: 70 },
+  });
+}
+
+// Ab machine poses. The bar turns on a hinge MACHINE_HINGE above the floor
+// line, so its spot comes from the hinge and whatever it is pressed against.
+const MACHINE_ARM = 46;
+const MACHINE_HINGE = 8;
+
+// Bar position from the hinge at an angle above the floor: [ahead, up].
+function barAt(angle) {
+  return polar(angle, MACHINE_ARM);
+}
+
+// The bar centre pressed against the line a to b, `gap` to its right as you
+// go from a to b, one arm length from the hinge.
+function barAgainst(a, b, gap, hinge, s) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+  const from = [a[0] - d[1] * gap * s - hinge[0], a[1] + d[0] * gap * s - hinge[1]];
+  const half = from[0] * d[0] + from[1] * d[1];
+  const rest = from[0] ** 2 + from[1] ** 2 - (MACHINE_ARM * s) ** 2;
+  const t = -half + Math.sqrt(Math.max(0, half * half - rest));
+  return [hinge[0] + from[0] + d[0] * t, hinge[1] + from[1] + d[1] * t];
+}
+
+// Draws the machine; at() gives the hinge x and the bar centre.
+function withMachine(dir, at) {
+  return (j, ink, floorY) => {
+    const s = j.scale || 1;
+    const y = floorY - MACHINE_HINGE * s;
+    const { x, bar } = at(j, s, y);
+    return abMachine([x, y], bar, floorY, dir, s);
+  };
+}
+
+const ON_PAD = { face: 1, hip: [120, 130], ground: "hip", drop: 6, floor: 186, gap: 4 };
+const PAD_LEGS = { ...step(48, 6), foot: 0 };
+
+// Sitting on the pad with the bar across the back.
+function machineSitup(color, marks, marker, lean) {
+  const pose = (torso) => {
+    const limb = { ...PAD_LEGS, shoulder: 45 - torso, elbow: 118 };
+    return { torso, near: limb, far: limb };
+  };
+  return phases({
+    ...ON_PAD, color, marks, marker,
+    behind: withMachine(-1, (j, s, y) => {
+      const x = j.hip[0] + 12 * s;
+      return { x, bar: barAgainst(j.hip, j.shoulder, -13, [x, y], s) };
+    }),
+  }, pose(-6), pose(lean));
+}
+
+function poseMachineHalfSitup(color, marks, marker) {
+  return machineSitup(color, marks, marker, -34);
+}
+
+function poseMachineSitup(color, marks, marker) {
+  return machineSitup(color, marks, marker, -54);
+}
+
+function poseMachineLeanHold(color, marks, marker) {
+  return machineSitup(color, marks, marker, -24);
+}
+
+function poseMachinePushDown(color, marks, marker) {
+  const pose = (angle) => {
+    const [back, up] = barAt(angle);
+    const [x, y] = shoulderAt(12);
+    const limb = { ...PAD_LEGS, ...reach(12 - back - x, 8 - up - 8 - y) };
+    return { near: limb, far: limb };
+  };
+  return phases({
+    ...ON_PAD, color, marks, marker, torso: 12,
+    behind: withMachine(-1, (j, s) => ({
+      x: j.hip[0] + 12 * s,
+      bar: [j.near.wrist[0], j.near.wrist[1] + 8 * s],
+    })),
+  }, pose(50), pose(26));
+}
+
+function poseMachineTuck(color, marks, marker) {
+  // Sitting on a chair with the feet on top of the bar.
+  const pose = (angle) => {
+    const [ahead, up] = barAt(angle);
+    const [x, y] = shoulderAt(-14);
+    const limb = { ...step(12 + ahead, 40 - up - 11), foot: 0, ...reach(-20 - x, 4 - y) };
+    return { near: limb, far: limb };
+  };
+  const machine = withMachine(1, (j, s) => ({
+    x: j.hip[0] + 12 * s,
+    bar: [j.near.ankle[0], j.near.ankle[1] + 11 * s],
+  }));
+  return phases({
+    color, marks, marker, face: 1, hip: [110, 120], torso: -14, ground: "hip", drop: 38, floor: 186, gap: 4,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return box(j.hip[0] - 12 * s, j.hip[1] + 6 * s, floorY, 40 * s) + machine(j, ink, floorY);
+    },
+  }, pose(50), pose(22));
+}
+
+function poseMachinePushup(color, marks, marker) {
+  return pushupPhases({
+    color, marks, marker,
+    behind: withMachine(1, (j, s, y) => {
+      const x = j.near.knee[0] + 25 * s;
+      return { x, bar: barAgainst(j.hip, j.shoulder, 13, [x, y], s) };
+    }),
+  }, ON_KNEES, [51, 63, 71.5]);
+}
+
+function poseMachineBridge(color, marks, marker) {
+  // Hands and feet stay put; the hips ride the bar around its hinge.
+  const pose = (up, torso) => {
+    const back = Math.sqrt(MACHINE_ARM ** 2 - (up - MACHINE_HINGE) ** 2);
+    const height = up + 13 - 10;
+    const [x, y] = shoulderAt(torso);
+    const limb = { ...step(back + 10, height), foot: 0, ...reach(back - 91 - x, height - y) };
+    return { hip: [170 - back, 140 - height], torso, near: limb, far: limb };
+  };
+  return phases({
+    color, marks, marker, face: 1, ground: "hands", floor: 186, gap: 4,
+    behind: withMachine(-1, (j, s) => ({
+      x: j.near.ankle[0] - 10 * s,
+      bar: [j.hip[0], j.hip[1] + 13 * s],
+    })),
+  }, pose(20, -55), pose(34, -75));
+}
+
+function poseMachineKneelingPress(color, marks, marker) {
+  const pose = (angle, torso) => {
+    const [ahead, up] = barAt(angle);
+    const [x, y] = shoulderAt(torso);
+    const limb = { ...KNEELING, ...reach(20 + ahead - x, BONE.thigh - y - (MACHINE_HINGE + up + 8 - 10)) };
+    return { torso, near: limb, far: limb };
+  };
+  return phases({
+    color, marks, marker, face: 1, hip: [110, 120], floor: 186, gap: 4,
+    behind: withMachine(1, (j, s) => ({
+      x: j.near.knee[0] + 20 * s,
+      bar: [j.near.wrist[0], j.near.wrist[1] + 8 * s],
+    })),
+  }, pose(50, 48), pose(24, 55));
+}
+
+function poseMachineScissor(color, marks, marker) {
+  const rest = { hip: 112, knee: 0, foot: -60, ...FOREARMS };
+  return phases({
+    ...ON_PAD, color, marks, marker, torso: -52, far: rest,
+    behind: withMachine(1, (j, s, y) => {
+      const x = j.hip[0] + 13 * s;
+      return { x, bar: barAgainst(j.far.hip, j.far.ankle, 11, [x, y], s) };
+    }),
+  }, { near: rest }, { near: { ...rest, hip: 138 } });
 }
 
 function esc(value) {
