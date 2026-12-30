@@ -985,6 +985,7 @@ const sessions = [
   ]),
   session({
     id: "stretch-30",
+    music: "calm",
     title: "Stretch",
     target: "Hips, legs, back, shoulders",
     note: "Ease into each hold and keep breathing. Feel a pull, never a sharp pain. Use the 15 seconds to switch sides.",
@@ -1073,6 +1074,7 @@ const sessions = [
   ]),
   session({
     id: "roller-30",
+    music: "calm",
     title: "Foam roller",
     gear: "roller only",
     target: "Legs, glutes, upper back, abs",
@@ -2800,6 +2802,7 @@ function cardHtml(exercise, category) {
     <p class="dose">${exercise.stage ? `<b class="stage-tag">${esc(exercise.stage)}</b>` : ""}${esc(exercise.dose)}</p>
     <p class="cue">${esc(exercise.cue)}</p>
     ${exercise.rounds ? `<button type="button" class="start-here" data-start="${category.id}" data-from="${exercise.n - 1}" aria-label="Start at ${esc(exercise.name)}">Start here</button>` : ""}
+    ${votesHtml(exercise)}
   </article>`;
 }
 
@@ -2963,7 +2966,7 @@ function wirePlayback() {
   const paused = new Set();
   document.querySelector("#routines").addEventListener("click", (event) => {
     const card = event.target.closest(".card");
-    if (!card || event.target.closest("[data-start]")) return;
+    if (!card || event.target.closest("[data-start], .votes")) return;
     const player = players.get(card.id);
     stopPlay(card.id);
     // A tap pauses the scrolling autoplay until the card leaves the middle.
@@ -3000,5 +3003,6 @@ renderFilters();
 renderBoard();
 wirePlayback();
 wireSessions();
+wireVotes();
 applyFilter(currentFilter());
 window.addEventListener("hashchange", () => applyFilter(currentFilter()));

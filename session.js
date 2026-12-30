@@ -65,6 +65,7 @@ function slideHtml(exercise, group) {
     <h2>${esc(exercise.name)}</h2>
     <p class="dose">${esc(exercise.dose)}</p>
     <p class="slide-cue">${esc(exercise.cue)}</p>
+    ${votesHtml(exercise)}
   </article>`;
 }
 
@@ -77,6 +78,7 @@ function openSession(id, from = 0) {
   sound?.resume();
   track.innerHTML = group.exercises.map((exercise) => slideHtml(exercise, group)).join("");
   part("title").textContent = group.title;
+  setMusic(group);
   run = { group, card: -1, left: null, done: false };
   player.showModal();
   document.documentElement.classList.add("in-session");
@@ -90,6 +92,7 @@ function closeSession() {
   clearInterval(run.interval);
   cancelAnimationFrame(run.raf);
   run = null;
+  stopMusic();
   releaseScreen();
   document.documentElement.classList.remove("in-session");
   if (player.open) player.close();
@@ -146,7 +149,6 @@ function drawStep() {
   const next = run.steps[run.at + 1];
   const moving = next && next.card !== card;
   player.dataset.phase = phase;
-  part("phase").textContent = phase;
   part("round").textContent = moving
     ? `Next: ${exercises[next.card].name}`
     : `Round ${round} of ${exercises[card].rounds}`;
@@ -155,7 +157,10 @@ function drawStep() {
 }
 
 function drawPause() {
-  part("pause").textContent = run.done ? "Close" : run.left == null ? "Pause" : "Resume";
+  const paused = run.left != null;
+  player.classList.toggle("paused", paused);
+  if (!run.done) part("phase").textContent = paused ? "Paused" : run.steps[run.at].phase;
+  part("pause").textContent = run.done ? "Close" : paused ? "Resume" : "Pause";
 }
 
 function finish() {
@@ -222,6 +227,15 @@ function wireSessions() {
   part("back").addEventListener("click", () => moveBy(-1));
   part("next").addEventListener("click", () => moveBy(1));
   part("close").addEventListener("click", closeSession);
+  // Tap the card: left side goes back, right side goes on, the middle pauses.
+  track.addEventListener("click", (event) => {
+    if (event.target.closest(".votes")) return;
+    const box = track.getBoundingClientRect();
+    const at = (event.clientX - box.left) / box.width;
+    if (at < 0.3) moveBy(-1);
+    else if (at > 0.7) moveBy(1);
+    else if (!run.done) togglePause();
+  });
   player.addEventListener("close", closeSession);
   player.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
