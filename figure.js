@@ -477,9 +477,9 @@ function drawBody(joints) {
 
 function soleOf(joints, spec) {
   const limbs = [joints.near, joints.drawFarLeg === false ? null : joints.far, joints.left, joints.right].filter((limb) => limb && limb.ankle);
-  // Feet up on a box: the hands are on the floor.
+  // Feet up on a box or legs on a roller: the hands are on the floor.
   if (spec.ground === "hands") {
-    const arms = [joints.near, joints.drawFarArm === false ? null : joints.far].filter((limb) => limb && limb.wrist);
+    const arms = [joints.near, joints.drawFarArm === false ? null : joints.far, joints.left, joints.right].filter((limb) => limb && limb.wrist);
     return Math.max(...arms.map((limb) => limb.wrist[1]));
   }
   // Hanging from a bar: the floor sits a fixed drop below the hands.
