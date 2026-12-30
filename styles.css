@@ -619,9 +619,9 @@ h1 {
 
 .player-buttons button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-/* A phone on its side: card left, timer right. */
-@media (orientation: landscape) and (max-height: 560px) {
-  .player[open] { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 300px; }
+/* Wide screens: card left, timer right, so the figure gets the full height. */
+@media (orientation: landscape) {
+  .player[open] { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 34vw, 420px); }
 
   .player-timer {
     grid-area: 1 / 2 / 4 / 3;
@@ -630,6 +630,11 @@ h1 {
     justify-content: center;
   }
 
+  .player-buttons { width: 100%; margin-inline: auto; }
+}
+
+/* A phone on its side is too short to stack the figure and the words. */
+@media (orientation: landscape) and (max-height: 450px) {
   /* Figure beside the words, so the music strip leaves it room. */
   .slide {
     display: grid;
