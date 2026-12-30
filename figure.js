@@ -8,6 +8,8 @@
 //   shoulder: 0 hangs down. Positive swings the arm forward.
 //   elbow:   0 is straight. Positive bends the hand forward.
 //   foot:    0 is flat. Positive points the toes down.
+//   bend:    0 is a flat back. Positive rounds it, negative arches it.
+//   nod:     0 is in line with the torso. Positive tips the head forward.
 //
 // Front view uses abd (knee out), knee, out (arm away from the body), and elbow.
 
@@ -221,7 +223,7 @@ function solveRaw(spec) {
   const hip = spec.hip.slice();
   const torsoDir = -90 + face * (spec.torso || 0);
   const shoulder = add(hip, polar(torsoDir, BONE.torso));
-  const head = add(shoulder, polar(torsoDir, BONE.neck + BONE.head));
+  const head = add(shoulder, polar(torsoDir + face * (spec.nod || 0), BONE.neck + BONE.head));
   const gap = spec.gap ?? 9;
   const farHip = [hip[0] - face * gap, hip[1] + 1];
   const farShoulder = [shoulder[0] - face * gap, shoulder[1]];
@@ -231,6 +233,7 @@ function solveRaw(spec) {
   return {
     view: "side",
     face,
+    bend: spec.bend || 0,
     hip,
     shoulder,
     head,
@@ -257,6 +260,16 @@ function solveFront(spec) {
   };
 }
 
+// A point on the spine, t from shoulder to hip, following a rounded back.
+function spinePoint(joints, t) {
+  const [x, y] = along(joints.shoulder, joints.hip, t);
+  const dx = joints.hip[0] - joints.shoulder[0];
+  const dy = joints.hip[1] - joints.shoulder[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const out = 4 * t * (1 - t) * (joints.bend || 0) * (joints.scale || 1) * (joints.face || 1);
+  return [x - (dy / len) * out, y + (dx / len) * out];
+}
+
 function markSegment(joints, mark) {
   const on = mark.on;
   const tip = (from, dx, dy) => {
@@ -267,8 +280,8 @@ function markSegment(joints, mark) {
     const face = joints.face || 1;
     return [joints.hip, tip(joints.hip, -face * 14, -6)];
   }
-  if (on === "abs") return [along(joints.shoulder, joints.hip, 0.5), along(joints.shoulder, joints.hip, 0.9)];
-  if (on === "chest") return [along(joints.shoulder, joints.hip, 0.12), along(joints.shoulder, joints.hip, 0.48)];
+  if (on === "abs") return [spinePoint(joints, 0.5), spinePoint(joints, 0.9)];
+  if (on === "chest") return [spinePoint(joints, 0.12), spinePoint(joints, 0.48)];
   const [side, bone] = on.split(".");
   const limb = joints[side];
   if (bone === "hip") {
@@ -426,8 +439,15 @@ function filledTorso(joints, color) {
   const span = Math.hypot(joints.head[0] - joints.shoulder[0], joints.head[1] - joints.shoulder[1]) || 1;
   const neckBase = along(joints.shoulder, joints.head, (shR + 1.5) / span);
   const neckTop = along(joints.shoulder, joints.head, 1 - (headR + 1.5) / span);
+  const steps = joints.bend ? 8 : 1;
+  const spine = Array.from({ length: steps }, (_, i) => {
+    const a = i / steps;
+    const b = (i + 1) / steps;
+    return bone(spinePoint(joints, a), spinePoint(joints, b), (12 - 1.5 * a) * s, (12 - 1.5 * b) * s, color)
+      + (b < 1 ? disc(spinePoint(joints, b), (6 - 0.75 * b) * s, color) : "");
+  });
   return [
-    bone(joints.shoulder, joints.hip, 12 * s, 10.5 * s, color),
+    ...spine,
     disc(joints.hip, 5.2 * s, color),
     disc(joints.shoulder, shR, color),
     bone(neckBase, neckTop, 8 * s, 6.5 * s, LIMB, "#fff"),
