@@ -802,7 +802,7 @@ const categories = [
   },
 ];
 
-// Sessions: timed 30-minute workouts, no equipment. Each move runs
+// Sessions: timed 30-minute workouts. Each move runs
 // rounds × (work + rest) seconds, and the clock on each card comes from that.
 function reuse(id, changes) {
   const source = categories.flatMap((category) => category.exercises).find((exercise) => exercise.id === id);
@@ -819,43 +819,14 @@ function session(info, moves) {
       id: `${info.id}-${move.id}`,
       n: i + 1,
       stage: `Min ${from}–${clock}`,
+      rounds,
+      work,
+      rest,
       dose: `${rounds} × ${work} sec, ${rest} sec rest`,
     };
   });
-  return { ...info, kicker: `${clock} minutes, no equipment`, exercises };
+  return { ...info, kicker: `${clock} minutes, ${info.gear || "no equipment"}`, exercises };
 }
-
-const CAT_COW = {
-  id: "cat-cow",
-  name: "Cat-cow",
-  cue: "On hands and knees. Breathe in and let the belly drop. Breathe out and round the back.",
-  marks: [{ on: "chest", t: "Spine", place: "tl" }],
-  build: poseCatCow,
-};
-
-const CHILDS_POSE = {
-  id: "childs-pose",
-  name: "Child's pose",
-  cue: "Sit the hips back to the heels. Reach the arms long and breathe slowly.",
-  marks: [{ on: "chest", t: "Back, lats", place: "tl" }],
-  build: poseChildsPose,
-};
-
-const COBRA = {
-  id: "cobra",
-  name: "Cobra",
-  cue: "Lie face down, hands by the chest. Press up only until the belly stretches. Hips stay down.",
-  marks: [{ on: "abs", t: "Abs", place: "tl" }],
-  build: poseCobra,
-};
-
-const CROSS_BODY = {
-  id: "cross-body",
-  name: "Cross-body shoulder stretch",
-  cue: "Pull one arm across the chest. Shoulder stays down. Switch arms each round.",
-  marks: [{ on: "right.upper", t: "Rear shoulder", place: "tr" }],
-  build: poseCrossBody,
-};
 
 const sessions = [
   session({
@@ -866,7 +837,14 @@ const sessions = [
     color: "#3b7dd8",
     ink: "#1f5aa8",
   }, [
-    { ...CAT_COW, time: [2, 45, 15] },
+    {
+      id: "pelvic-tilt",
+      name: "Pelvic tilt",
+      time: [2, 45, 15],
+      cue: "Knees bent. Breathe out and press the low back flat into the floor. Let go and repeat.",
+      marks: [{ on: "abs", t: "Deep abs", place: "tl" }],
+      build: posePelvicTilt,
+    },
     reuse("glute-bridge", { time: [3, 40, 20] }),
     {
       id: "heel-tap",
@@ -905,8 +883,14 @@ const sessions = [
       cue: "Switch sides each round. Bend the knees and rest on them to make it easier.",
     }),
     reuse("twist-feet-down", { time: [3, 30, 30] }),
-    { ...COBRA, time: [1, 45, 15] },
-    { ...CHILDS_POSE, time: [2, 45, 15] },
+    {
+      id: "standing-knee-lift",
+      name: "Standing knee lift",
+      time: [3, 30, 30],
+      cue: "Stand tall, arms up. Lift one knee and pull the hands down to it. Switch sides. Easy pace.",
+      marks: [{ on: "abs", t: "Abs", place: "tl" }],
+      build: poseStandingKneeLift,
+    },
   ]),
   session({
     id: "upper-30",
@@ -924,7 +908,14 @@ const sessions = [
       marks: [{ on: "near.upper", t: "Shoulders", place: "tr" }],
       build: poseArmCircle,
     },
-    { ...CAT_COW, time: [2, 45, 15] },
+    {
+      id: "shoulder-squeeze",
+      name: "Shoulder blade squeeze",
+      time: [2, 45, 15],
+      cue: "Arms forward. Pull the elbows back and squeeze the shoulder blades for two seconds.",
+      marks: [{ on: "chest", t: "Upper back", place: "tr" }],
+      build: poseShoulderSqueeze,
+    },
     {
       id: "wall-pushup",
       name: "Wall push-up",
@@ -976,6 +967,14 @@ const sessions = [
       cue: "Stay on the knees the whole time if you need to. Push the floor away with the forearms.",
     }),
     {
+      id: "press-back",
+      name: "Triceps press-back",
+      time: [3, 30, 30],
+      cue: "Hinge forward, elbows by the ribs. Straighten the arms behind you and squeeze.",
+      marks: [{ on: "near.upper", t: "Triceps", place: "tl" }],
+      build: posePressBack,
+    },
+    {
       id: "punches",
       name: "Shadow punches",
       time: [3, 40, 20],
@@ -983,8 +982,6 @@ const sessions = [
       marks: [{ on: "near.upper", t: "Shoulders", place: "tr" }],
       build: posePunch,
     },
-    { ...CROSS_BODY, time: [2, 45, 15] },
-    { ...CHILDS_POSE, time: [1, 45, 15] },
   ]),
   session({
     id: "stretch-30",
@@ -994,9 +991,30 @@ const sessions = [
     color: "#7e57c2",
     ink: "#5b3a9e",
   }, [
-    { ...CAT_COW, time: [2, 45, 15] },
-    { ...CHILDS_POSE, time: [2, 45, 15] },
-    { ...COBRA, time: [2, 45, 15] },
+    {
+      id: "cat-cow",
+      name: "Cat-cow",
+      time: [2, 45, 15],
+      cue: "On hands and knees. Breathe in and let the belly drop. Breathe out and round the back.",
+      marks: [{ on: "chest", t: "Spine", place: "tl" }],
+      build: poseCatCow,
+    },
+    {
+      id: "childs-pose",
+      name: "Child's pose",
+      time: [2, 45, 15],
+      cue: "Sit the hips back to the heels. Reach the arms long and breathe slowly.",
+      marks: [{ on: "chest", t: "Back, lats", place: "tl" }],
+      build: poseChildsPose,
+    },
+    {
+      id: "cobra",
+      name: "Cobra",
+      time: [2, 45, 15],
+      cue: "Lie face down, hands by the chest. Press up only until the belly stretches. Hips stay down.",
+      marks: [{ on: "abs", t: "Abs", place: "tl" }],
+      build: poseCobra,
+    },
     reuse("hip-flexor-stretch", {
       time: [4, 45, 15],
       cue: "Back knee down. Squeeze that glute and shift forward. Switch sides each round.",
@@ -1017,7 +1035,14 @@ const sessions = [
       marks: [{ on: "far.shin", t: "Calves", place: "tr" }],
       build: poseCalfStretch,
     },
-    { ...CROSS_BODY, time: [2, 45, 15] },
+    {
+      id: "cross-body",
+      name: "Cross-body shoulder stretch",
+      time: [2, 45, 15],
+      cue: "Pull one arm across the chest. Shoulder stays down. Switch arms each round.",
+      marks: [{ on: "right.upper", t: "Rear shoulder", place: "tr" }],
+      build: poseCrossBody,
+    },
     {
       id: "seated-fold",
       name: "Seated forward fold",
@@ -1044,6 +1069,88 @@ const sessions = [
       cue: "Hug both knees in. Let the low back relax into the floor. Slow breaths.",
       marks: [{ on: "abs", t: "Low back", place: "tl" }],
       build: poseKneesToChest,
+    },
+  ]),
+  session({
+    id: "roller-30",
+    title: "Foam roller",
+    gear: "roller only",
+    target: "Legs, glutes, upper back, abs",
+    note: "Beginner level. Roll slowly with light pressure, using your hands and feet to take weight off. Stay off joints and the low back. Ease up if it hurts.",
+    color: "#e6a817",
+    ink: "#8f6408",
+  }, [
+    {
+      id: "calf-roll",
+      name: "Calf roll",
+      time: [3, 30, 30],
+      cue: "Hands behind you, hips up. Roll from the ankle to just below the knee.",
+      marks: [{ on: "near.shin", t: "Calves", place: "tr" }],
+      build: poseCalfRoll,
+    },
+    {
+      id: "hamstring-roll",
+      name: "Hamstring roll",
+      time: [3, 30, 30],
+      cue: "Roller under the thighs. Roll from above the knee to below the glutes.",
+      marks: [{ on: "near.thigh", t: "Hamstrings", place: "tr" }],
+      build: poseHamstringRoll,
+    },
+    reuse("glute-roll", {
+      time: [4, 30, 30],
+      cue: "Ankle on the knee. Slow rolls through the glute. Switch sides each round.",
+    }),
+    {
+      id: "quad-roll",
+      name: "Quad roll",
+      time: [3, 20, 40],
+      cue: "Face down on the forearms, abs tight. Roll from the hips to just above the knees.",
+      marks: [{ on: "near.thigh", t: "Quads", place: "tl" }],
+      build: poseQuadRoll,
+    },
+    {
+      id: "outer-thigh-roll",
+      name: "Outer thigh roll",
+      time: [4, 20, 40],
+      cue: "On your side. Put the top foot on the floor in front to take weight off. Switch sides each round.",
+      marks: [{ on: "right.thigh", t: "Outer thigh", place: "tl" }],
+      build: poseOuterThighRoll,
+    },
+    reuse("thoracic-roll", { time: [3, 30, 30] }),
+    {
+      id: "roller-angel",
+      name: "Roller angel",
+      time: [2, 45, 15],
+      cue: "Lie along the roller, head and hips on it. Sweep the arms from hips to overhead. Short roller? Use the floor.",
+      marks: [{ on: "chest", t: "Chest", place: "tr" }],
+      build: poseRollerAngel,
+    },
+    {
+      id: "roller-bridge",
+      name: "Roller bridge",
+      time: [3, 20, 40],
+      cue: "Feet on the roller. Lift the hips without letting it roll, then lower slowly.",
+      marks: [
+        { on: "hip", t: "Glutes", place: "tl" },
+        { on: "near.thigh", t: "Hamstrings", place: "tr", tone: "deep" },
+      ],
+      build: poseRollerBridge,
+    },
+    {
+      id: "kneeling-rollout",
+      name: "Kneeling rollout",
+      time: [3, 20, 40],
+      cue: "Hands on the roller. Roll out a few inches with a flat low back, then pull back.",
+      marks: [{ on: "abs", t: "Abs", place: "tl" }],
+      build: poseKneelingRollout,
+    },
+    {
+      id: "roller-wall-slide",
+      name: "Roller wall slide",
+      time: [2, 45, 15],
+      cue: "Stand and hold the roller against a wall. Roll it up as high as is easy, then back down.",
+      marks: [{ on: "near.upper", t: "Shoulders", place: "tr" }],
+      build: poseRollerWallSlide,
     },
   ]),
 ];
@@ -2220,6 +2327,40 @@ function posePunch(color, marks, marker) {
   });
 }
 
+function posePelvicTilt(color, marks, marker) {
+  const limb = { ...FEET_FLAT, shoulder: 90, elbow: 0 };
+  return phases({
+    color, marks, marker, face: 1, lie: true, hip: [140, 120], torso: -89, floor: 186, gap: 4, near: limb, far: limb,
+  }, { bend: -7 }, { bend: 1 });
+}
+
+function poseStandingKneeLift(color, marks, marker) {
+  const stand = { hip: 0, knee: 0, foot: 0 };
+  const up = { shoulder: 165, elbow: 5 };
+  const down = { shoulder: 45, elbow: 50 };
+  return phases({ color, marks, marker, face: 1, hip: [130, 101], floor: 186, gap: 4 },
+    { torso: 0, near: { ...stand, ...up }, far: { ...stand, ...up } },
+    { torso: 6, bend: 3, near: { hip: 95, knee: 95, foot: 10, ...down }, far: { ...stand, ...down } });
+}
+
+function poseShoulderSqueeze(color, marks, marker) {
+  const pose = (shoulder, elbow) => {
+    const limb = { hip: 0, knee: 0, foot: 0, shoulder, elbow };
+    return { near: limb, far: limb };
+  };
+  return phases({ color, marks, marker, face: 1, hip: [130, 101], torso: 0, floor: 186, gap: 4 },
+    pose(82, 4), pose(-40, 125));
+}
+
+function posePressBack(color, marks, marker) {
+  const pose = (elbow) => {
+    const limb = { hip: 34, knee: 27, foot: 0, shoulder: -55, elbow };
+    return { near: limb, far: limb };
+  };
+  return phases({ color, marks, marker, face: 1, hip: [110, 107], torso: 45, floor: 186, gap: 4 },
+    pose(85), pose(-8));
+}
+
 const STAND_FRONT = { abd: 4, knee: 4, foot: 0 };
 
 function poseWallSlide(color, marks, marker) {
@@ -2246,6 +2387,128 @@ function poseCrossBody(color, marks, marker) {
     left: { ...STAND_FRONT, out: 25, elbow: 165 },
     right: { ...STAND_FRONT, out: -84, elbow: 0 },
   });
+}
+
+// Foam roller poses. Heights are above the hands or knees, which sit 10 above
+// the floor line, so a limb resting on the 30-high roller is at ON_ROLLER.
+const ON_ROLLER = 23;
+
+function rollerAt(x, floorY, s) {
+  return roller(x, floorY - 15 * s, 15 * s);
+}
+
+// The hands stay put and the roller travels half as far as the body on it.
+function rollingUnder(offset) {
+  return (j, ink, floorY) => {
+    const s = j.scale || 1;
+    const hand = (j.near || j.right).wrist;
+    return rollerAt((j.hip[0] + hand[0]) / 2 + offset * s, floorY, s);
+  };
+}
+
+function rollSeated(color, marks, marker, offset) {
+  const torso = -54;
+  const [x, y] = shoulderAt(torso);
+  const pose = (ahead) => {
+    const limb = { hip: 90, knee: 0, foot: -80, ...reach(-ahead - x, 22 - y) };
+    return { hip: [100 + ahead, 120], near: limb, far: limb };
+  };
+  return phases({
+    color, marks, marker, face: 1, torso, ground: "hands", floor: 186, gap: 4, behind: rollingUnder(offset),
+  }, pose(30), pose(46));
+}
+
+function poseCalfRoll(color, marks, marker) {
+  return rollSeated(color, marks, marker, 73);
+}
+
+function poseHamstringRoll(color, marks, marker) {
+  return rollSeated(color, marks, marker, 41);
+}
+
+function poseQuadRoll(color, marks, marker) {
+  // The elbows stay put and the body rocks over them.
+  const pose = (arm) => {
+    const [down, forward] = polar(arm, BONE.upper);
+    const torso = Math.acos((down - ON_ROLLER - 2) / BONE.torso) * 180 / Math.PI;
+    const limb = { hip: -89, knee: 0, foot: 80, shoulder: arm, elbow: 90 - arm };
+    return { hip: [160 - forward - shoulderAt(torso)[0], 120], torso, near: limb, far: limb };
+  };
+  return phases({
+    color, marks, marker, face: 1, ground: "hands", floor: 186, gap: 4, behind: rollingUnder(-55),
+  }, pose(20), pose(-16));
+}
+
+function poseOuterThighRoll(color, marks, marker) {
+  // Front view tipped onto the right forearm, legs level on the roller.
+  const pose = (arm) => ({
+    hip: [130 - polar(arm, BONE.upper)[1], 100],
+    left: { abd: 13, knee: 0, out: 8, elbow: 10, foot: 77 },
+    right: { abd: -13, knee: 0, out: 77 + arm, elbow: arm - 90, foot: 103 },
+  });
+  return phases({
+    view: "front", color, marks, marker, turn: 77, stance: 4, ground: "hands", floor: 186, behind: rollingUnder(-54),
+  }, pose(18), pose(-18));
+}
+
+function poseRollerAngel(color, marks, marker) {
+  const legs = { ...step(35, 25), foot: 0 };
+  const pose = (shoulder) => ({ near: { ...legs, shoulder, elbow: 0 }, far: { ...legs, shoulder, elbow: 0 } });
+  return phases({
+    color, marks, marker, face: 1, hip: [140, 120], torso: -90, floor: 186, gap: 4,
+    behind(j, ink, floorY) {
+      // The roller seen from the side, under the spine from head to hips.
+      const s = j.scale || 1;
+      const left = j.head[0] - 8 * s;
+      return `<rect x="${n(left)}" y="${n(floorY - 30 * s)}" width="${n(j.hip[0] + 8 * s - left)}" height="${n(30 * s)}" rx="${n(4 * s)}" fill="#f4f0e6" stroke="${BODY}" stroke-width="2.4"/>`;
+    },
+  }, pose(92), pose(268), [pose(180)]);
+}
+
+function poseRollerBridge(color, marks, marker) {
+  // Shoulders, arms, and the feet on the roller stay put; the hips rise.
+  const pose = (torso) => {
+    const [x, y] = shoulderAt(torso);
+    const limb = { ...step(90 + x, 2 + y - ON_ROLLER), foot: -15, shoulder: 88, elbow: 0 };
+    return { hip: [90 - x, 120 - y], torso, nod: -90 - torso, near: limb, far: limb };
+  };
+  return phases({
+    color, marks, marker, face: 1, ground: "hands", floor: 186, gap: 4,
+    behind(j, ink, floorY) {
+      return rollerAt(j.near.ankle[0] + 3 * (j.scale || 1), floorY, j.scale || 1);
+    },
+  }, pose(-90), pose(-118));
+}
+
+function poseKneelingRollout(color, marks, marker) {
+  // The knees stay put; the hands ride the roller, `hand` ahead of them.
+  const pose = (thigh, torso, hand) => {
+    const [down, forward] = polar(thigh, BONE.thigh);
+    const [x, y] = shoulderAt(torso);
+    const limb = { hip: thigh, knee: thigh + 90, foot: 180, ...reach(hand + forward - x, down - y - ON_ROLLER) };
+    return { hip: [110 - forward, 120 - down], torso, near: limb, far: limb };
+  };
+  return phases({
+    color, marks, marker, face: 1, floor: 186, gap: 4,
+    behind(j, ink, floorY) {
+      return rollerAt(j.near.wrist[0] - 2 * (j.scale || 1), floorY, j.scale || 1);
+    },
+  }, pose(0, 60, 62), pose(-25, 78, 106));
+}
+
+function poseRollerWallSlide(color, marks, marker) {
+  const pose = (up) => {
+    const limb = { hip: 0, knee: 0, foot: 0, ...reach(30, -up) };
+    return { near: limb, far: limb };
+  };
+  return phases({
+    color, marks, marker, face: -1, hip: [150, 101], torso: 0, floor: 186, gap: 4,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      const x = j.near.wrist[0] - 18 * s;
+      return wall(x - 15 * s, floorY) + roller(x, j.near.wrist[1], 15 * s);
+    },
+  }, pose(-6), pose(38));
 }
 
 function esc(value) {
@@ -2279,6 +2542,7 @@ function cardHtml(exercise, category) {
     <div class="title-row"><span></span><h3>${esc(exercise.name)}</h3><span class="n">${exercise.n}.</span></div>
     <p class="dose">${exercise.stage ? `<b class="stage-tag">${esc(exercise.stage)}</b>` : ""}${esc(exercise.dose)}</p>
     <p class="cue">${esc(exercise.cue)}</p>
+    ${exercise.rounds ? `<button type="button" class="start-here" data-start="${category.id}" data-from="${exercise.n - 1}" aria-label="Start at ${esc(exercise.name)}">Start here</button>` : ""}
   </article>`;
 }
 
@@ -2290,7 +2554,8 @@ function renderBoard() {
         <h2>${esc(category.title)}</h2>
         <p class="kicker">${esc(category.kicker)}</p>
         <p class="target" style="color:${category.ink}">Target: ${esc(category.target)}</p>
-        ${category.note ? `<p class="note">${esc(category.note)}</p>` : ""}
+        ${category.note ? `<p class="note">${esc(category.note)}</p>
+        <button type="button" class="start" data-start="${category.id}">Start session</button>` : ""}
       </header>
       <div class="cards">
         ${category.exercises.map((exercise) => cardHtml(exercise, category)).join("")}
@@ -2441,7 +2706,7 @@ function wirePlayback() {
   const paused = new Set();
   document.querySelector("#routines").addEventListener("click", (event) => {
     const card = event.target.closest(".card");
-    if (!card) return;
+    if (!card || event.target.closest("[data-start]")) return;
     const player = players.get(card.id);
     stopPlay(card.id);
     // A tap pauses the scrolling autoplay until the card leaves the middle.
@@ -2477,5 +2742,6 @@ function wirePlayback() {
 renderFilters();
 renderBoard();
 wirePlayback();
+wireSessions();
 applyFilter(currentFilter());
 window.addEventListener("hashchange", () => applyFilter(currentFilter()));

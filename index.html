@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Workout routines</title>
-  <meta name="description" content="A floor reference for cable walks, plyometrics, foam rolling, explosiveness, medicine-ball hip work, bodyweight hip mobility, kettlebells, plank strength, Russian twists, push-ups, pull-ups, squats, lunges, and deadlifts, plus 30-minute no-equipment sessions for abs, upper body, and stretching.">
+  <meta name="description" content="A floor reference for cable walks, plyometrics, foam rolling, explosiveness, medicine-ball hip work, bodyweight hip mobility, kettlebells, plank strength, Russian twists, push-ups, pull-ups, squats, lunges, and deadlifts, plus 30-minute sessions for abs, upper body, stretching, and foam rolling.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -27,7 +27,27 @@
       <p>Built by <a href="https://www.linkedin.com/in/clarkngo/" rel="noopener noreferrer" target="_blank">Clark Ngo</a></p>
     </footer>
   </div>
+  <dialog id="player" class="player" aria-label="Session player">
+    <div class="player-top">
+      <p class="player-title"></p>
+      <p class="player-count"></p>
+      <button type="button" class="player-close" aria-label="Close session">✕</button>
+    </div>
+    <div class="slides"></div>
+    <div class="player-timer">
+      <p class="player-phase"></p>
+      <p class="player-clock" role="timer"></p>
+      <p class="player-round"></p>
+      <div class="player-buttons">
+        <button type="button" class="player-back">Back</button>
+        <button type="button" class="player-pause">Pause</button>
+        <button type="button" class="player-next">Next</button>
+      </div>
+      <p class="player-say visually-hidden" aria-live="polite"></p>
+    </div>
+  </dialog>
   <script src="figure.js"></script>
+  <script src="session.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
