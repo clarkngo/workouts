@@ -802,6 +802,254 @@ const categories = [
   },
 ];
 
+// Sessions: timed 30-minute workouts, no equipment. Each move runs
+// rounds × (work + rest) seconds, and the clock on each card comes from that.
+function reuse(id, changes) {
+  const source = categories.flatMap((category) => category.exercises).find((exercise) => exercise.id === id);
+  return { ...source, stage: undefined, ...changes };
+}
+
+function session(info, moves) {
+  let clock = 0;
+  const exercises = moves.map(({ time: [rounds, work, rest], ...move }, i) => {
+    const from = clock;
+    clock += (rounds * (work + rest)) / 60;
+    return {
+      ...move,
+      id: `${info.id}-${move.id}`,
+      n: i + 1,
+      stage: `Min ${from}–${clock}`,
+      dose: `${rounds} × ${work} sec, ${rest} sec rest`,
+    };
+  });
+  return { ...info, kicker: `${clock} minutes, no equipment`, exercises };
+}
+
+const CAT_COW = {
+  id: "cat-cow",
+  name: "Cat-cow",
+  cue: "On hands and knees. Breathe in and let the belly drop. Breathe out and round the back.",
+  marks: [{ on: "chest", t: "Spine", place: "tl" }],
+  build: poseCatCow,
+};
+
+const CHILDS_POSE = {
+  id: "childs-pose",
+  name: "Child's pose",
+  cue: "Sit the hips back to the heels. Reach the arms long and breathe slowly.",
+  marks: [{ on: "chest", t: "Back, lats", place: "tl" }],
+  build: poseChildsPose,
+};
+
+const COBRA = {
+  id: "cobra",
+  name: "Cobra",
+  cue: "Lie face down, hands by the chest. Press up only until the belly stretches. Hips stay down.",
+  marks: [{ on: "abs", t: "Abs", place: "tl" }],
+  build: poseCobra,
+};
+
+const CROSS_BODY = {
+  id: "cross-body",
+  name: "Cross-body shoulder stretch",
+  cue: "Pull one arm across the chest. Shoulder stays down. Switch arms each round.",
+  marks: [{ on: "right.upper", t: "Rear shoulder", place: "tr" }],
+  build: poseCrossBody,
+};
+
+const sessions = [
+  session({
+    id: "abs-30",
+    title: "Abs",
+    target: "Abs, obliques, glutes",
+    note: "Light to medium effort. Do the cards in order. Stop a round early if your low back lifts or aches.",
+    color: "#3b7dd8",
+    ink: "#1f5aa8",
+  }, [
+    { ...CAT_COW, time: [2, 45, 15] },
+    reuse("glute-bridge", { time: [3, 40, 20] }),
+    {
+      id: "heel-tap",
+      name: "Lying heel tap",
+      time: [3, 40, 20],
+      cue: "Knees over hips, low back flat. Lower one heel to the floor, bring it back, switch.",
+      marks: [{ on: "abs", t: "Deep abs", place: "tl" }],
+      build: poseHeelTap,
+    },
+    reuse("dead-bug", { time: [3, 40, 20] }),
+    {
+      id: "bird-dog",
+      name: "Bird dog",
+      time: [3, 40, 20],
+      cue: "Reach one arm and the opposite leg. Pause, then switch. Hips stay level.",
+      marks: [
+        { on: "abs", t: "Abs", place: "br" },
+        { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+      ],
+      build: poseBirdDog,
+    },
+    {
+      id: "crunch",
+      name: "Crunch",
+      time: [3, 30, 30],
+      cue: "Lift only the shoulder blades. Breathe out on the way up. Don't pull on the neck.",
+      marks: [{ on: "abs", t: "Abs", place: "tr" }],
+      build: poseCrunch,
+    },
+    reuse("forearm-plank", {
+      time: [3, 20, 40],
+      cue: "Stay on the knees, or lift them if 20 seconds feels easy. Squeeze the glutes, ribs down.",
+    }),
+    reuse("side-plank", {
+      time: [4, 20, 40],
+      cue: "Switch sides each round. Bend the knees and rest on them to make it easier.",
+    }),
+    reuse("twist-feet-down", { time: [3, 30, 30] }),
+    { ...COBRA, time: [1, 45, 15] },
+    { ...CHILDS_POSE, time: [2, 45, 15] },
+  ]),
+  session({
+    id: "upper-30",
+    title: "Upper body",
+    target: "Chest, shoulders, upper back, triceps",
+    note: "Built for weak push-ups: the wall first, then slow lowering from the knees. When all 4 wall rounds feel easy, use a kitchen counter.",
+    color: "#ef5a3c",
+    ink: "#c2412c",
+  }, [
+    {
+      id: "arm-circle",
+      name: "Arm circles",
+      time: [2, 45, 15],
+      cue: "Big, slow circles. Forward in round one, backward in round two.",
+      marks: [{ on: "near.upper", t: "Shoulders", place: "tr" }],
+      build: poseArmCircle,
+    },
+    { ...CAT_COW, time: [2, 45, 15] },
+    {
+      id: "wall-pushup",
+      name: "Wall push-up",
+      time: [4, 30, 30],
+      cue: "Hands on the wall at chest height, body in one line. Step closer to make it easier.",
+      marks: [
+        { on: "chest", t: "Chest", place: "tr" },
+        { on: "near.upper", t: "Triceps", place: "bl", tone: "deep" },
+      ],
+      build: poseWallPushup,
+    },
+    {
+      id: "prone-pull",
+      name: "Face-down pull",
+      time: [3, 30, 30],
+      cue: "Lie face down, arms long. Lift the chest a little and pull the elbows to the ribs.",
+      marks: [{ on: "chest", t: "Upper back", place: "tl" }],
+      build: posePronePull,
+    },
+    {
+      id: "wall-slide",
+      name: "Wall slide",
+      time: [3, 40, 20],
+      cue: "Back and arms on the wall. Slide the hands up, then pull the elbows down. Ribs stay down.",
+      marks: [
+        { on: "left.upper", t: "Shoulders", place: "ml" },
+        { on: "chest", t: "Upper back", place: "br", tone: "deep" },
+      ],
+      build: poseWallSlide,
+    },
+    reuse("knee-pushup", {
+      name: "Knee push-up, lower only",
+      time: [4, 20, 40],
+      cue: "Take 3–4 seconds to reach the floor. Don't press up: sit back to hands and knees, then repeat.",
+    }),
+    {
+      id: "kneeling-tap",
+      name: "Kneeling shoulder tap",
+      time: [3, 30, 30],
+      cue: "On hands and knees. Tap the opposite shoulder, then switch. Keep the hips still.",
+      marks: [
+        { on: "far.upper", t: "Shoulders", place: "br" },
+        { on: "abs", t: "Abs", place: "tl", tone: "deep" },
+      ],
+      build: poseKneelingTap,
+    },
+    reuse("forearm-plank", {
+      time: [3, 20, 40],
+      cue: "Stay on the knees the whole time if you need to. Push the floor away with the forearms.",
+    }),
+    {
+      id: "punches",
+      name: "Shadow punches",
+      time: [3, 40, 20],
+      cue: "One foot forward, hands by the chin. Punch straight, pull back fast. Switch feet each round.",
+      marks: [{ on: "near.upper", t: "Shoulders", place: "tr" }],
+      build: posePunch,
+    },
+    { ...CROSS_BODY, time: [2, 45, 15] },
+    { ...CHILDS_POSE, time: [1, 45, 15] },
+  ]),
+  session({
+    id: "stretch-30",
+    title: "Stretch",
+    target: "Hips, legs, back, shoulders",
+    note: "Ease into each hold and keep breathing. Feel a pull, never a sharp pain. Use the 15 seconds to switch sides.",
+    color: "#7e57c2",
+    ink: "#5b3a9e",
+  }, [
+    { ...CAT_COW, time: [2, 45, 15] },
+    { ...CHILDS_POSE, time: [2, 45, 15] },
+    { ...COBRA, time: [2, 45, 15] },
+    reuse("hip-flexor-stretch", {
+      time: [4, 45, 15],
+      cue: "Back knee down. Squeeze that glute and shift forward. Switch sides each round.",
+    }),
+    {
+      id: "quad-stretch",
+      name: "Standing quad stretch",
+      time: [4, 45, 15],
+      cue: "One hand on a wall. Pull the heel up behind you, knees together. Switch legs each round.",
+      marks: [{ on: "near.thigh", t: "Quads", place: "br" }],
+      build: poseQuadStretch,
+    },
+    {
+      id: "calf-stretch",
+      name: "Wall calf stretch",
+      time: [4, 45, 15],
+      cue: "Back leg straight, heel down. Bend the front knee and lean in. Switch legs each round.",
+      marks: [{ on: "far.shin", t: "Calves", place: "tr" }],
+      build: poseCalfStretch,
+    },
+    { ...CROSS_BODY, time: [2, 45, 15] },
+    {
+      id: "seated-fold",
+      name: "Seated forward fold",
+      time: [3, 45, 15],
+      cue: "Legs long, soft knees. Reach for the shins or feet, wherever you can hold and breathe.",
+      marks: [
+        { on: "near.thigh", t: "Hamstrings", place: "bl" },
+        { on: "chest", t: "Back", place: "tl", tone: "deep" },
+      ],
+      build: poseSeatedFold,
+    },
+    {
+      id: "lying-figure-4",
+      name: "Lying figure-4",
+      time: [4, 45, 15],
+      cue: "Ankle over the opposite knee. Pull that thigh toward you. Switch sides each round.",
+      marks: [{ on: "hip", t: "Glutes", place: "br" }],
+      build: poseLyingFigure4,
+    },
+    {
+      id: "knees-to-chest",
+      name: "Knees to chest",
+      time: [3, 45, 15],
+      cue: "Hug both knees in. Let the low back relax into the floor. Slow breaths.",
+      marks: [{ on: "abs", t: "Low back", place: "tl" }],
+      build: poseKneesToChest,
+    },
+  ]),
+];
+
+const groups = [...categories, ...sessions];
+
 // mids are in-between poses for the animation only, start to finish.
 function phases(base, start, finish, mids = []) {
   return {
@@ -1763,6 +2011,243 @@ function poseBarbellDeadlift(color, marks, marker) {
   [hingePose([111.5, 130.4], 28, { hip: 72.8, knee: 101.5 })]);
 }
 
+// Session poses. reach() solves the shoulder and elbow that put the hand at
+// (dx forward, dy down) from the shoulder, so hands stay on the floor or wall.
+function twoBone(dx, dy, a, b) {
+  const d = Math.min(Math.hypot(dx, dy), a + b - 0.01);
+  const deg = 180 / Math.PI;
+  return {
+    line: Math.atan2(dx, dy) * deg,
+    first: Math.acos((a * a + d * d - b * b) / (2 * a * d)) * deg,
+    bend: 180 - Math.acos((a * a + b * b - d * d) / (2 * a * b)) * deg,
+  };
+}
+
+function reach(dx, dy) {
+  const { line, first, bend } = twoBone(dx, dy, BONE.upper, BONE.fore);
+  return { shoulder: line - first, elbow: bend };
+}
+
+// The same for a foot, measured from the hip. The knee bends forward.
+function step(dx, dy) {
+  const { line, first, bend } = twoBone(dx, dy, BONE.thigh, BONE.shin);
+  return { hip: line + first, knee: bend };
+}
+
+// Shoulder position from the hip, for a torso angle: [forward, down].
+function shoulderAt(torso) {
+  const [up, forward] = polar(torso, BONE.torso);
+  return [forward, -up];
+}
+
+const KNEELING = { hip: 0, knee: 90, foot: 180 };
+const ALL_FOURS = { ...KNEELING, shoulder: 0, elbow: 0 };
+
+function poseCatCow(color, marks, marker) {
+  return phases({
+    color, marks, marker, face: 1, hip: [110, 120], torso: 69, floor: 186, gap: 4,
+    near: ALL_FOURS,
+    far: ALL_FOURS,
+  }, { bend: -7, nod: -35 }, { bend: 12, nod: 45 });
+}
+
+function poseBirdDog(color, marks, marker) {
+  return phases({
+    color, marks, marker, face: 1, hip: [110, 120], torso: 69, floor: 186, gap: 4,
+  }, { near: ALL_FOURS, far: ALL_FOURS }, {
+    near: { ...KNEELING, shoulder: 105, elbow: 0 },
+    far: { hip: -88, knee: 0, foot: 90, shoulder: 0, elbow: 0 },
+  });
+}
+
+function poseKneelingTap(color, marks, marker) {
+  return phases({
+    color, marks, marker, face: 1, hip: [110, 120], torso: 69, floor: 186, gap: 6,
+    far: ALL_FOURS,
+  }, { near: ALL_FOURS }, { near: { ...KNEELING, shoulder: -25, elbow: 165 } });
+}
+
+function poseChildsPose(color, marks, marker) {
+  // The knees and hands stay put while the hips travel back.
+  const pose = (back, torso, more) => {
+    const thigh = Math.asin(back / BONE.thigh) * 180 / Math.PI;
+    const height = Math.sqrt(BONE.thigh ** 2 - back ** 2);
+    const [x, y] = shoulderAt(torso);
+    const limb = { hip: thigh, knee: thigh + 90, foot: 180, ...reach(62 + back - x, height - y - 1) };
+    return { hip: [130 - back, 120], torso, near: limb, far: limb, ...more };
+  };
+  return phases({ color, marks, marker, face: 1, floor: 186, gap: 4 },
+    pose(0, 73), pose(34, 86, { bend: 7, nod: 12 }), [pose(20, 78, { bend: 3, nod: 6 })]);
+}
+
+function poseCobra(color, marks, marker) {
+  const pose = (torso, more) => {
+    const [x, y] = shoulderAt(torso);
+    const limb = { hip: -90, knee: 0, foot: 180, ...reach(40 - x, 3 - y) };
+    return { torso, near: limb, far: limb, ...more };
+  };
+  return phases({ color, marks, marker, face: 1, lie: true, hip: [130, 120], floor: 186, gap: 4 },
+    pose(82), pose(48, { bend: -6, nod: -20 }), [pose(65, { bend: -3, nod: -10 })]);
+}
+
+function posePronePull(color, marks, marker) {
+  const legs = { hip: -90, knee: 0, foot: 180 };
+  const pose = (torso, arms) => ({ torso, near: { ...legs, ...arms }, far: { ...legs, ...arms } });
+  return phases({ color, marks, marker, face: 1, lie: true, hip: [130, 120], floor: 186, gap: 4 },
+    pose(88, { shoulder: 92, elbow: 0 }),
+    pose(76, { shoulder: 255, elbow: -155 }),
+    [pose(80, { shoulder: 175, elbow: -70 })]);
+}
+
+function poseHeelTap(color, marks, marker) {
+  const table = { hip: 180, knee: 90, foot: 0, shoulder: 90, elbow: 0 };
+  return phases({
+    color, marks, marker, face: 1, lie: true, hip: [140, 120], torso: -89, floor: 186, gap: 4,
+    far: table,
+  }, { near: table }, { near: { ...table, hip: 135 } });
+}
+
+const FEET_FLAT = { hip: 128, knee: 135, foot: 0 };
+
+function poseCrunch(color, marks, marker) {
+  // Hands stay behind the head, so the arms turn with the torso.
+  const pose = (torso, more) => {
+    const arms = { shoulder: 120 - torso, elbow: 123 };
+    return { torso, near: { ...FEET_FLAT, ...arms }, far: { ...FEET_FLAT, ...arms }, ...more };
+  };
+  return phases({ color, marks, marker, face: 1, lie: true, hip: [140, 120], floor: 186, gap: 4 },
+    pose(-89), pose(-70, { bend: 6, nod: 14 }));
+}
+
+function poseKneesToChest(color, marks, marker) {
+  const start = { ...FEET_FLAT, shoulder: 90, elbow: 0 };
+  const hug = { hip: 215, knee: 130, foot: 0, shoulder: 128, elbow: 0 };
+  return phases({ color, marks, marker, face: 1, lie: true, hip: [140, 120], torso: -89, floor: 186, gap: 4 },
+    { near: start, far: start }, { near: hug, far: hug });
+}
+
+function poseLyingFigure4(color, marks, marker) {
+  // The near ankle rests on the far knee and follows it in.
+  const pose = (thigh, knee, arms) => ({
+    near: { hip: thigh + 55, knee: 117, foot: 20, ...arms },
+    far: { hip: thigh, knee, foot: 0, ...arms },
+  });
+  return phases({ color, marks, marker, face: 1, lie: true, hip: [140, 120], torso: -89, floor: 186, gap: 4 },
+    pose(128, 135, { shoulder: 90, elbow: 0 }),
+    pose(168, 95, { shoulder: 112, elbow: 0 }));
+}
+
+function poseSeatedFold(color, marks, marker) {
+  const legs = { hip: 90, knee: 0, foot: -80 };
+  const pose = (torso, hand, more) => {
+    const [x, y] = shoulderAt(torso);
+    const limb = { ...legs, ...reach(hand - x, -8 - y) };
+    return { torso, near: limb, far: limb, ...more };
+  };
+  return phases({ ...SEAT, color, marks, marker },
+    pose(-2, 28), pose(52, 66, { bend: 9, nod: 18 }), [pose(25, 47, { bend: 4, nod: 9 })]);
+}
+
+function poseArmCircle(color, marks, marker) {
+  const pose = (angle) => ({
+    near: { hip: 0, knee: 0, foot: 0, shoulder: angle, elbow: 4 },
+    far: { hip: 0, knee: 0, foot: 0, shoulder: angle, elbow: 4 },
+  });
+  return phases({ color, marks, marker, face: 1, hip: [130, 101], torso: 0, floor: 186, gap: 4 },
+    pose(-30), pose(170), [pose(70)]);
+}
+
+// Facing a wall on the left, so the wall sits just past the hands.
+function facingWall(color, marks, marker) {
+  return {
+    color, marks, marker, face: -1, floor: 186, gap: 4,
+    behind(j, ink, floorY) {
+      return wall(j.far.wrist[0] - 4 * (j.scale || 1), floorY);
+    },
+  };
+}
+
+function poseWallPushup(color, marks, marker) {
+  // The body pivots at the ankles; the hands stay on one spot.
+  const pose = (lean) => {
+    const [up, forward] = polar(lean, 1);
+    const leg = BONE.thigh + BONE.shin;
+    const all = leg + BONE.torso;
+    const limb = { hip: -lean, knee: 0, foot: 0, ...reach(76 - forward * all, up * all - 104) };
+    return { hip: [150 - forward * leg, 101], torso: lean, near: limb, far: limb };
+  };
+  return phases(facingWall(color, marks, marker), pose(12), pose(25), [pose(19)]);
+}
+
+function poseQuadStretch(color, marks, marker) {
+  const hold = { hip: 0, knee: 0, foot: 0, shoulder: 80, elbow: 0 };
+  return phases({ ...facingWall(color, marks, marker), hip: [130, 101], torso: 0, far: hold }, {
+    near: { hip: 0, knee: 0, foot: 0, shoulder: 0, elbow: 8 },
+  }, {
+    near: { hip: -8, knee: 155, foot: -100, ...reach(-17, 46) },
+  }, [{
+    near: { hip: -4, knee: 90, foot: -20, shoulder: -10, elbow: 6 },
+  }]);
+}
+
+function poseCalfStretch(color, marks, marker) {
+  // Both feet stay planted while the hips shift toward the wall.
+  const pose = (shift, torso) => {
+    const back = 26 + shift;
+    const height = Math.sqrt((BONE.thigh + BONE.shin - 0.2) ** 2 - back ** 2);
+    const [x, y] = shoulderAt(torso);
+    const arms = reach(56 - shift - x, height - y - 104);
+    return {
+      hip: [130 - shift, 101],
+      torso,
+      near: { ...step(23 - shift, height), foot: 0, ...arms },
+      far: { ...step(-back, height - 1), foot: 0, ...arms },
+    };
+  };
+  return phases(facingWall(color, marks, marker), pose(0, 6), pose(12, 16));
+}
+
+function posePunch(color, marks, marker) {
+  const guard = { shoulder: 35, elbow: 125 };
+  const front = { hip: 18, knee: 18, foot: 0 };
+  const back = { hip: -12, knee: 16, foot: 10 };
+  return phases({
+    color, marks, marker, face: 1, hip: [120, 101], torso: 4, floor: 186, gap: 5,
+    far: { ...back, ...guard },
+  }, { near: { ...front, ...guard } }, {
+    torso: 9,
+    near: { ...front, shoulder: 88, elbow: 0 },
+  });
+}
+
+const STAND_FRONT = { abd: 4, knee: 4, foot: 0 };
+
+function poseWallSlide(color, marks, marker) {
+  const pose = (out, elbow) => ({
+    left: { ...STAND_FRONT, out, elbow },
+    right: { ...STAND_FRONT, out, elbow },
+  });
+  return phases({
+    view: "front", color, marks, marker, hip: [130, 100], stance: 8, floor: 186,
+    behind(j, ink, floorY) {
+      const w = 130 * (j.scale || 1);
+      return `<rect x="${n(j.hip[0] - w / 2)}" y="16" width="${n(w)}" height="${n(floorY - 16)}" fill="#f1ece2"/>`;
+    },
+  }, pose(65, -100), pose(145, -25));
+}
+
+function poseCrossBody(color, marks, marker) {
+  return phases({
+    view: "front", color, marks, marker, hip: [130, 100], stance: 8, floor: 186,
+  }, {
+    left: { ...STAND_FRONT, out: 10, elbow: 4 },
+    right: { ...STAND_FRONT, out: 10, elbow: 4 },
+  }, {
+    left: { ...STAND_FRONT, out: 25, elbow: 165 },
+    right: { ...STAND_FRONT, out: -84, elbow: 0 },
+  });
+}
+
 function esc(value) {
   return String(value).replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;",
@@ -1799,12 +2284,13 @@ function cardHtml(exercise, category) {
 
 function renderBoard() {
   const main = document.querySelector("#routines");
-  main.innerHTML = categories.map((category) => `
+  main.innerHTML = groups.map((category) => `
     <section class="routine" data-cat="${category.id}">
       <header class="group-head">
         <h2>${esc(category.title)}</h2>
         <p class="kicker">${esc(category.kicker)}</p>
         <p class="target" style="color:${category.ink}">Target: ${esc(category.target)}</p>
+        ${category.note ? `<p class="note">${esc(category.note)}</p>` : ""}
       </header>
       <div class="cards">
         ${category.exercises.map((exercise) => cardHtml(exercise, category)).join("")}
@@ -1818,15 +2304,28 @@ function chipHtml(id, label, count, color) {
   return `<button type="button" class="chip" data-filter="${id}" aria-pressed="false">${dot}<span>${esc(label)}</span><em>${count}</em></button>`;
 }
 
+// Two tabs share the page: single exercises, and timed sessions.
+const tabs = [
+  { id: "all", label: "Exercises", groups: categories },
+  { id: "sessions", label: "30-minute sessions", groups: sessions },
+];
+
+function tabOf(id) {
+  return tabs.find((tab) => tab.id === id || tab.groups.some((group) => group.id === id));
+}
+
 function renderFilters() {
   const nav = document.querySelector("#filters");
-  const total = categories.reduce((sum, category) => sum + category.exercises.length, 0);
-  nav.innerHTML = [
-    chipHtml("all", "All", total),
-    ...categories.map((category) => chipHtml(category.id, category.title, category.exercises.length, category.color)),
-  ].join("");
+  nav.innerHTML = `
+    <div class="tabs">
+      ${tabs.map((tab) => `<button type="button" class="tab" data-filter="${tab.id}" aria-pressed="false">${esc(tab.label)}</button>`).join("")}
+    </div>
+    ${tabs.map((tab) => `<div class="chips" data-tab="${tab.id}">${[
+      chipHtml(tab.id, "All", tab.groups.reduce((sum, group) => sum + group.exercises.length, 0)),
+      ...tab.groups.map((group) => chipHtml(group.id, group.title, group.exercises.length, group.color)),
+    ].join("")}</div>`).join("")}`;
   nav.addEventListener("click", (event) => {
-    const button = event.target.closest(".chip");
+    const button = event.target.closest("[data-filter]");
     if (!button) return;
     const id = button.dataset.filter;
     const url = new URL(location.href);
@@ -1838,23 +2337,27 @@ function renderFilters() {
 
 function currentFilter() {
   const hash = location.hash.replace("#", "");
-  return categories.some((category) => category.id === hash) ? hash : "all";
+  return tabOf(hash) ? hash : "all";
 }
 
 function applyFilter(id) {
+  const tab = tabOf(id);
+  const shown = tab.groups.filter((group) => id === tab.id || group.id === id);
   document.querySelectorAll(".routine").forEach((section) => {
-    section.hidden = id !== "all" && section.dataset.cat !== id;
+    section.hidden = !shown.some((group) => group.id === section.dataset.cat);
+  });
+  document.querySelectorAll(".chips").forEach((row) => {
+    row.hidden = row.dataset.tab !== tab.id;
   });
   document.querySelectorAll(".chip").forEach((button) => {
     button.setAttribute("aria-pressed", button.dataset.filter === id ? "true" : "false");
   });
-  const status = document.querySelector("#status");
-  if (id === "all") {
-    status.textContent = "Showing all routines";
-    return;
-  }
-  const category = categories.find((item) => item.id === id);
-  status.textContent = `Showing ${category.title}`;
+  document.querySelectorAll(".tab").forEach((button) => {
+    button.setAttribute("aria-pressed", button.dataset.filter === tab.id ? "true" : "false");
+  });
+  document.querySelector("#status").textContent = id === tab.id
+    ? `Showing all ${tab.label.toLowerCase()}`
+    : `Showing ${shown[0].title}`;
 }
 
 // Plays start to finish and back. A click plays three times; a hover plays
@@ -1906,7 +2409,7 @@ function stopPlay(id) {
 }
 
 function startPlay(id, loops = LOOPS, by = "click") {
-  const category = categories.find((item) => item.exercises.some((exercise) => exercise.id === id));
+  const category = groups.find((item) => item.exercises.some((exercise) => exercise.id === id));
   const exercise = category.exercises.find((item) => item.id === id);
   const phases = exercise.build(category.color, exercise.marks, `mk-${exercise.id}`);
   const fit = fitMotion(phases.keys);
