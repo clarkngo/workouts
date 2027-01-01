@@ -971,8 +971,8 @@ const categories = [
   },
   {
     id: "incline-dumbbells",
-    title: "Incline bench dumbbells",
-    kicker: "Upper body, adjustable bench",
+    title: "Bench dumbbells",
+    kicker: "Upper body, flat and incline",
     target: "Chest, back, shoulders, arms",
     color: "#b26a00",
     ink: "#7a4800",
@@ -1044,6 +1044,19 @@ const categories = [
           { on: "near.upper", t: "Shoulders", place: "tr" },
         ],
         build: poseSeatedPress,
+      },
+      {
+        id: "single-arm-row",
+        n: 7,
+        name: "Single-arm dumbbell row",
+        aka: "one-arm row, lawn mower row",
+        dose: "3 × 10 each side",
+        cue: "Bench flat. Same-side hand and knee on it, back flat. Pull the elbow to the hip, then lower slowly.",
+        marks: [
+          { on: "chest", t: "Lats, upper back", place: "tl" },
+          { on: "near.upper", t: "Biceps", place: "br", tone: "deep" },
+        ],
+        build: poseSingleArmRow,
       },
     ],
   },
@@ -3549,6 +3562,20 @@ function poseInclineTriceps(color, marks, marker) {
 
 function poseSeatedPress(color, marks, marker) {
   return benchPhases({ color, marks, marker }, -10, endOn, { shoulder: 42, elbow: 136 }, { shoulder: 176, elbow: 4 });
+}
+
+// The far hand and knee rest on a flat bench; the near foot is on the floor.
+function poseSingleArmRow(color, marks, marker) {
+  const stand = { hip: 10, knee: 16, foot: 0 };
+  return phases({
+    color, marks, marker, face: 1, hip: [110, 112], torso: 72, floor: 186, gap: 4,
+    far: { ...KNEELING, shoulder: 4, elbow: 4 },
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return flatBench(j.far.toe[0] + 4 * s, j.far.wrist[0] + 16 * s, j.far.knee[1] + 7 * s, floorY, s);
+    },
+    front: (j) => inHand(j.near, j.scale || 1),
+  }, { near: { ...stand, shoulder: 0, elbow: 0 } }, { near: { ...stand, shoulder: -72, elbow: 76 } });
 }
 
 // Cable machine poses. The column stands dx from a joint that stays put, with
