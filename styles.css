@@ -266,6 +266,16 @@ h1 {
   text-transform: uppercase;
 }
 
+.added {
+  display: none;
+  margin-bottom: 8px;
+  color: #3e4651;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.recent .added { display: block; }
+
 .target {
   margin-top: 8px;
   font-size: 14px;
