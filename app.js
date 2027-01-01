@@ -3880,6 +3880,7 @@ function renderBoard() {
   main.innerHTML = groups.map((category) => `
     <section class="routine" data-cat="${category.id}">
       <header class="group-head">
+        ${addedHtml(category)}
         <h2>${esc(category.title)}</h2>
         <p class="kicker">${esc(category.kicker)}</p>
         <p class="target" style="color:${category.ink}">Target: ${esc(category.target)}</p>
@@ -3900,12 +3901,12 @@ function chipHtml(id, label, count, color) {
 
 // Two tabs share the page: single exercises, and timed sessions.
 const tabs = [
-  { id: "all", label: "Exercises", groups: categories },
-  { id: "sessions", label: "30-minute sessions", groups: sessions },
+  { id: "all", recent: "recent", label: "Exercises", groups: categories },
+  { id: "sessions", recent: "recent-sessions", label: "30-minute sessions", groups: sessions },
 ];
 
 function tabOf(id) {
-  return tabs.find((tab) => tab.id === id || tab.groups.some((group) => group.id === id));
+  return tabs.find((tab) => tab.id === id || tab.recent === id || tab.groups.some((group) => group.id === id));
 }
 
 function renderFilters() {
@@ -3919,6 +3920,7 @@ function renderFilters() {
     </div>
     ${tabs.map((tab) => `<div class="chips" data-tab="${tab.id}">${[
       chipHtml(tab.id, "All", tab.groups.reduce((sum, group) => sum + group.exercises.length, 0)),
+      chipHtml(tab.recent, "Recently added", recentGroups(tab).reduce((sum, group) => sum + group.exercises.length, 0)),
       ...tab.groups.map((group) => chipHtml(group.id, group.title, group.exercises.length, group.color)),
     ].join("")}</div>`).join("")}`;
   nav.addEventListener("click", (event) => {
@@ -3945,9 +3947,12 @@ function applyFilter(id) {
     .filter((exercise) => query && searchMatches(searchIndex(exercise, group), query))
     .map((exercise) => exercise.id))]));
   const hits = found.get(tab.id);
-  const shown = tab.groups.filter((group) => (query
+  const recent = !query && id === tab.recent;
+  const shown = recent ? recentGroups(tab) : tab.groups.filter((group) => (query
     ? group.exercises.some((exercise) => hits.includes(exercise.id))
     : id === tab.id || group.id === id));
+  orderBoard(recent ? shown : []);
+  document.querySelector("#routines").classList.toggle("recent", recent);
   document.querySelectorAll(".routine").forEach((section) => {
     section.hidden = !shown.some((group) => group.id === section.dataset.cat);
   });
@@ -3982,7 +3987,9 @@ function applyFilter(id) {
     ? `${hits.length} ${hits.length === 1 ? "match" : "matches"} in ${tab.label}`
     : id === tab.id
       ? `Showing all ${tab.label.toLowerCase()}`
-      : `Showing ${shown[0].title}`;
+      : recent
+        ? `Showing recently added ${tab.label.toLowerCase()}`
+        : `Showing ${shown[0].title}`;
 }
 
 // Plays start to finish and back. A click plays three times; a hover plays
