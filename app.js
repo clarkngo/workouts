@@ -800,6 +800,84 @@ const categories = [
       },
     ],
   },
+  {
+    id: "nordic-curls",
+    title: "Nordic curls",
+    kicker: "Bridge, lean, lower, then curl",
+    target: "Hamstrings, glutes",
+    color: "#00838f",
+    ink: "#005662",
+    exercises: [
+      {
+        id: "hamstring-walkout",
+        n: 1,
+        stage: "Basics",
+        name: "Hamstring walkout",
+        dose: "3 × 5",
+        cue: "From a bridge, walk the heels out in small steps, then back in. Hips stay up.",
+        marks: [
+          { on: "near.thigh", t: "Hamstrings", place: "tr" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseHamstringWalkout,
+      },
+      {
+        id: "towel-slide",
+        n: 2,
+        stage: "Basics",
+        name: "Towel leg curl",
+        dose: "3 × 6, 3 sec out",
+        cue: "Heels on a towel on a smooth floor. Hips up, slide out slowly. Sit down, reset, repeat.",
+        marks: [{ on: "near.thigh", t: "Hamstrings", place: "tr" }],
+        build: poseTowelSlide,
+      },
+      {
+        id: "nordic-lean",
+        n: 3,
+        stage: "Basics",
+        name: "Nordic lean",
+        dose: "3 × 5, hold 2 sec",
+        cue: "Knees on a pad, ankles held down. Lean a few inches from the knees, hips straight, then return.",
+        marks: [
+          { on: "near.thigh", t: "Hamstrings", place: "mr" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseNordicLean,
+      },
+      {
+        id: "nordic-box",
+        n: 4,
+        stage: "Build",
+        name: "Nordic to a box",
+        dose: "3 × 4, 3 sec down",
+        cue: "Lower slowly until the hands land on a box. Push off it to come back. Use a lower box over time.",
+        marks: [{ on: "near.thigh", t: "Hamstrings", place: "tl" }],
+        build: poseNordicBox,
+      },
+      {
+        id: "nordic-negative",
+        n: 5,
+        stage: "Build",
+        name: "Nordic negative",
+        dose: "3 × 3–5, 3–5 sec down",
+        cue: "Lower as slowly as you can, one line from knees to head. Catch with the hands, push back up.",
+        marks: [{ on: "near.thigh", t: "Hamstrings", place: "tl" }],
+        build: poseNordicCurl,
+      },
+      {
+        id: "nordic-curl",
+        n: 6,
+        stage: "Build",
+        name: "Nordic curl",
+        dose: "3 × 3–5",
+        cue: "Lower all the way, then pull back up with the hamstrings. Use the hands as little as you can.",
+        marks: [
+          { on: "near.thigh", t: "Hamstrings", place: "tl" },
+        ],
+        build: poseNordicCurl,
+      },
+    ],
+  },
 ];
 
 // Sessions: timed 30-minute workouts. Each move runs
@@ -1247,6 +1325,38 @@ const sessions = [
       marks: [{ on: "abs", t: "Abs", place: "tr" }],
       build: poseMachineLeanHold,
     },
+  ]),
+  session({
+    id: "nordic-30",
+    title: "Nordic prep",
+    gear: "knee pad, towel, box, and heavy sofa",
+    target: "Hamstrings, glutes, abs",
+    note: "Beginner level. Do it once or twice a week with two days between, as the hamstrings get sore. Hook the ankles under something that can't tip or slide. Stop for any sharp pain behind the thigh or knee.",
+    color: "#00838f",
+    ink: "#005662",
+  }, [
+    {
+      id: "march",
+      name: "Standing march",
+      time: [2, 45, 15],
+      cue: "Warm up. Lift one knee, then the other, and swing the arms.",
+      marks: [{ on: "near.thigh", t: "Hip flexors", place: "tr" }],
+      build: poseMarch,
+    },
+    reuse("glute-bridge", { time: [3, 30, 30] }),
+    reuse("wall-hinge", { time: [3, 30, 30] }),
+    reuse("nordic-lean", { time: [4, 20, 40] }),
+    reuse("nordic-box", {
+      time: [4, 20, 40],
+      cue: "Two or three slow ones each round. Hands land on a sturdy box or firm stacked cushions. Push off to come back.",
+    }),
+    reuse("hamstring-walkout", { time: [4, 20, 40] }),
+    reuse("towel-slide", { time: [4, 20, 40] }),
+    reuse("dead-bug", { time: [3, 30, 30] }),
+    reuse("forearm-plank", {
+      time: [3, 20, 40],
+      cue: "Knees down is fine. Squeeze the glutes: this is the straight line you need in a Nordic.",
+    }),
   ]),
 ];
 
@@ -2768,6 +2878,69 @@ function poseMachineScissor(color, marks, marker) {
       return { x, bar: barAgainst(j.far.hip, j.far.ankle, 11, [x, y], s) };
     }),
   }, { near: rest }, { near: { ...rest, hip: 138 } });
+}
+
+// Nordic curl poses. The shoulders and arms stay on the floor in the bridges;
+// `foot` is how far the heels are from the shoulders.
+function heelBridge(torso, foot, toes) {
+  const [x, y] = shoulderAt(torso);
+  const limb = { ...step(foot + x, 2 + y), foot: toes, shoulder: 88, elbow: 0 };
+  return { hip: [90 - x, 120 - y], torso, nod: -90 - torso, near: limb, far: limb };
+}
+
+function poseHamstringWalkout(color, marks, marker) {
+  return phases({ color, marks, marker, face: 1, ground: "hands", floor: 186, gap: 4 },
+    heelBridge(-114, 72, 0), heelBridge(-106, 103, -35), [heelBridge(-111, 88, -20)]);
+}
+
+function poseTowelSlide(color, marks, marker) {
+  return phases({
+    color, marks, marker, face: 1, ground: "hands", floor: 186, gap: 4,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return `<rect x="${n(j.near.ankle[0] - 13 * s)}" y="${n(floorY - 5 * s)}" width="${n(28 * s)}" height="${n(4 * s)}" rx="2" fill="${ink}" opacity="0.45"/>`;
+    },
+  }, heelBridge(-114, 72, -30), heelBridge(-99, 113, -60), [heelBridge(-109, 93, -45)]);
+}
+
+// A sofa with the ankles hooked under its front edge.
+function sofaOver(ankle, floorY, s) {
+  const x = ankle[0] - 36 * s;
+  return `<rect x="${n(x + 3 * s)}" y="${n(floorY - 16 * s)}" width="${n(5 * s)}" height="${n(16 * s)}" fill="#b9b1a3"/><rect x="${n(x)}" y="${n(floorY - 46 * s)}" width="${n(46 * s)}" height="${n(30 * s)}" rx="${n(5 * s)}" fill="#ece6da" stroke="#b9b1a3" stroke-width="1.6"/>`;
+}
+
+// The body pivots at the knees as one straight line.
+function nordicPose(lean, arms) {
+  const [up, forward] = polar(lean, BONE.thigh);
+  const limb = { ...ON_KNEES(lean), ...(arms || { shoulder: 45 - lean, elbow: 118 }) };
+  return { hip: [110 + forward, 156 - up], torso: lean, near: limb, far: limb };
+}
+
+function nordicPhases(base, start, finish, mids) {
+  return phases({
+    face: 1, floor: 186, gap: 4,
+    behind: (j, ink, floorY) => sofaOver(j.near.ankle, floorY, j.scale || 1),
+    ...base,
+  }, start, finish, mids);
+}
+
+function poseNordicLean(color, marks, marker) {
+  return nordicPhases({ color, marks, marker }, nordicPose(0), nordicPose(22));
+}
+
+function poseNordicBox(color, marks, marker) {
+  return nordicPhases({
+    color, marks, marker,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return sofaOver(j.near.ankle, floorY, s) + box(j.near.knee[0] + 82 * s, floorY - 34 * s, floorY, 36 * s);
+    },
+  }, nordicPose(0), nordicPose(50, reach(10, 28)), [nordicPose(28, { shoulder: 25, elbow: 80 })]);
+}
+
+function poseNordicCurl(color, marks, marker) {
+  return nordicPhases({ color, marks, marker },
+    nordicPose(0), nordicPose(74, reach(12, 23)), [nordicPose(40, { shoulder: 10, elbow: 85 })]);
 }
 
 function esc(value) {
