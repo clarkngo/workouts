@@ -21,7 +21,13 @@
     </header>
     <nav id="filters" class="filters" aria-label="Routine filters"></nav>
     <p id="status" class="visually-hidden" aria-live="polite"></p>
-    <main id="routines"></main>
+    <div class="results">
+      <div id="no-match" class="no-match" hidden>
+        <p></p>
+        <button type="button"></button>
+      </div>
+      <main id="routines"></main>
+    </div>
     <footer class="colophon">
       <div id="votes" class="votes-saved" hidden>
         <p id="votes-count"></p>
@@ -60,6 +66,7 @@
   <script src="session.js"></script>
   <script src="music.js"></script>
   <script src="votes.js"></script>
+  <script src="search.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
