@@ -403,6 +403,12 @@ function inclineBench(lo, hi, dir, floorY, s = 1) {
     + line(along(lo, hi, 0.55), [foot[0] + dir * 6 * s, foot[1]], 3, "#c5ced6") + line(lo, seat, 7, "#8b949d") + line(lo, hi, 7, "#8b949d");
 }
 
+// A flat bench from the side, its pad running from x1 to x2.
+function flatBench(x1, x2, top, floorY, s = 1) {
+  const leg = (x) => `<path d="M${n(x)} ${n(top)} V${n(floorY - 3 * s)} M${n(x - 9 * s)} ${n(floorY - 2 * s)} H${n(x + 9 * s)}" stroke="#c5ced6" stroke-width="${n(4 * s)}" stroke-linecap="round"/>`;
+  return leg(x1 + 14 * s) + leg(x2 - 14 * s) + `<rect x="${n(x1)}" y="${n(top - 3.5 * s)}" width="${n(x2 - x1)}" height="${n(7 * s)}" rx="${n(3 * s)}" fill="#8b949d"/>`;
+}
+
 // One column of a cable machine: its pulley slides to y, and the cable runs to the hand.
 function cableColumn(x, y, floorY, hand, color, s = 1) {
   const top = Math.max(4, floorY - 174 * s);

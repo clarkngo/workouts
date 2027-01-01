@@ -23,7 +23,7 @@ function searchIndex(exercise, group) {
   const named = [exercise.name, group.title].map(searchWords);
   // "push-up" is also found as "pushup", and "dead bug" as "deadbug".
   const joined = named.flatMap((words) => words.slice(1).map((word, i) => words[i] + word));
-  return [...named.flat(), ...joined, ...searchWords(`${labels} ${plain}`)];
+  return [...named.flat(), ...joined, ...searchWords(`${labels} ${plain} ${exercise.aka || ""}`)];
 }
 
 function searchMatches(index, query) {
