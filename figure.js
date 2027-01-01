@@ -298,6 +298,7 @@ function markSegment(joints, mark) {
 }
 
 const DIR = {
+  top: [0.1, -1.1],
   tl: [-1, -0.75],
   tr: [1, -0.75],
   ml: [-1, 0.1],
@@ -347,6 +348,12 @@ function medball(x, y, r = 16) {
 
 function kettlebell(x, y, s = 1) {
   return `<g transform="translate(${n(x)} ${n(y)}) scale(${s})"><path d="M-9 8 C-9 -6 9 -6 9 8" fill="none" stroke="#2a3038" stroke-width="3.3" stroke-linecap="round"/><path d="M-9 8 H9" stroke="#2a3038" stroke-width="3.2" stroke-linecap="round"/><circle cx="0" cy="20" r="13" fill="#2a3038"/><path d="M-4 18 Q0 13 4 18" fill="none" stroke="#9aa3ab" stroke-width="1.4"/></g>`;
+}
+
+// A dumbbell seen from the side, its handle turned deg from level.
+function dumbbell(at, deg, s = 1, color = "#2a3038") {
+  const head = (x) => `<rect x="${x}" y="-7" width="7" height="14" rx="2" fill="${color}"/>`;
+  return `<g transform="translate(${n(at[0])} ${n(at[1])}) rotate(${n(deg)}) scale(${n(s * 100) / 100})"><rect x="-7" y="-1.8" width="14" height="3.6" fill="#9aa3ab"/>${head(-13)}${head(6)}</g>`;
 }
 
 // A plyo box or bench, from its top down to the floor.
