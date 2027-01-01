@@ -393,6 +393,13 @@ function cableRig(post, end, color) {
   return `<rect x="${n(x)}" y="${n(top)}" width="6" height="${n(bottom - top)}" rx="2" fill="#d5dce3"/><rect x="${n(x - 5)}" y="${n(bottom - 3)}" width="16" height="4" rx="1" fill="#c5ced6"/><circle cx="${n(x + 3)}" cy="${n(y)}" r="5.5" fill="#f7f8f6" stroke="#7d8792" stroke-width="2"/><line x1="${n(x + 9)}" y1="${n(y)}" x2="${n(end[0])}" y2="${n(end[1])}" stroke="${color}" stroke-width="2.3"/><circle cx="${n(end[0])}" cy="${n(end[1])}" r="4.6" fill="none" stroke="${color}" stroke-width="2.2"/>`;
 }
 
+// One column of a cable machine: its pulley slides to y, and the cable runs to the hand.
+function cableColumn(x, y, floorY, hand, color, s = 1) {
+  const top = Math.max(4, floorY - 174 * s);
+  y = Math.max(y, top + 9);
+  return `<rect x="${n(x - 3)}" y="${n(top)}" width="6" height="${n(floorY - top)}" rx="2" fill="#d5dce3"/><rect x="${n(x - 10)}" y="${n(floorY - 4)}" width="20" height="4" rx="1" fill="#c5ced6"/><rect x="${n(x - 5)}" y="${n(y - 7)}" width="10" height="14" rx="2" fill="#8b949d"/><line x1="${n(x)}" y1="${n(y)}" x2="${n(hand[0])}" y2="${n(hand[1])}" stroke="${color}" stroke-width="2"/><circle cx="${n(x)}" cy="${n(y)}" r="5" fill="#f7f8f6" stroke="#7d8792" stroke-width="2"/>`;
+}
+
 function bone(a, b, wa, wb, color, edge = null) {
   const dx = b[0] - a[0];
   const dy = b[1] - a[1];
