@@ -1062,6 +1062,105 @@ const sessions = [
     },
   ]),
   session({
+    id: "dumbbell-30",
+    title: "Dumbbells",
+    gear: "a pair of dumbbells",
+    target: "Chest, back, shoulders, arms",
+    note: "Beginner level. Pick a weight that leaves two good reps in you when the time is up. Go lighter, or use no weight, for the side raise and press-back. Set the weights down to rest. Stop for any sharp pain.",
+    color: "#d81b60",
+    ink: "#a0134a",
+  }, [
+    {
+      id: "arm-circle",
+      name: "Arm circles",
+      time: [2, 45, 15],
+      cue: "Warm up with no weights. Big, slow circles. Forward in round one, backward in round two.",
+      marks: [{ on: "near.upper", t: "Shoulders", place: "tr" }],
+      build: poseArmCircle,
+    },
+    {
+      id: "shoulder-squeeze",
+      name: "Shoulder blade squeeze",
+      time: [2, 45, 15],
+      cue: "Still no weights. Arms forward, then pull the elbows back and squeeze for two seconds.",
+      marks: [{ on: "chest", t: "Upper back", place: "tr" }],
+      build: poseShoulderSqueeze,
+    },
+    {
+      id: "floor-press",
+      name: "Floor press",
+      time: [4, 30, 30],
+      cue: "Lie down, knees bent. Press the weights over the chest. Lower until the upper arms touch the floor.",
+      marks: [
+        { on: "chest", t: "Chest", place: "tl" },
+        { on: "near.upper", t: "Triceps", place: "tr", tone: "deep" },
+      ],
+      build: poseFloorPress,
+    },
+    {
+      id: "bent-row",
+      name: "Bent-over row",
+      time: [4, 30, 30],
+      cue: "Push the hips back, flat back. Pull the elbows toward the hips, then lower slowly.",
+      marks: [
+        { on: "chest", t: "Upper back", place: "tl" },
+        { on: "near.upper", t: "Biceps", place: "ml", tone: "deep" },
+      ],
+      build: poseBentRow,
+    },
+    {
+      id: "shoulder-press",
+      name: "Shoulder press",
+      time: [4, 30, 30],
+      cue: "Start at shoulder height. Press up, lower slowly. Squeeze the glutes so the back doesn't arch.",
+      marks: [{ on: "left.upper", t: "Shoulders", place: "ml" }],
+      build: poseShoulderPress,
+    },
+    {
+      id: "pullover",
+      name: "Floor pullover",
+      time: [3, 30, 30],
+      cue: "Hold one weight in both hands over the chest. Reach it back slowly. Stop before the ribs lift.",
+      marks: [{ on: "chest", t: "Lats", place: "top" }],
+      build: posePullover,
+    },
+    {
+      id: "side-raise",
+      name: "Side raise",
+      time: [3, 30, 30],
+      cue: "Light weights. Lift the arms out to shoulder height, elbows soft. Lower slowly, no swinging.",
+      marks: [{ on: "left.upper", t: "Shoulders", place: "tl" }],
+      build: poseSideRaise,
+    },
+    {
+      id: "hammer-curl",
+      name: "Hammer curl",
+      time: [3, 30, 30],
+      cue: "Palms face each other, elbows by the ribs. Curl up, then take two seconds to lower.",
+      marks: [{ on: "near.upper", t: "Biceps", place: "ml" }],
+      build: poseHammerCurl,
+    },
+    {
+      id: "press-back",
+      name: "Triceps press-back",
+      time: [3, 30, 30],
+      cue: "Light weights. Hinge forward, elbows by the ribs. Straighten the arms behind you and squeeze.",
+      marks: [{ on: "near.upper", t: "Triceps", place: "tl" }],
+      build: poseDumbbellPressBack,
+    },
+    {
+      id: "farmer-march",
+      name: "Farmer march",
+      time: [2, 45, 15],
+      cue: "A weight in each hand, shoulders back. Lift one knee, then the other. Stand tall, don't sway.",
+      marks: [
+        { on: "near.fore", t: "Grip", place: "ml" },
+        { on: "abs", t: "Abs", place: "tl", tone: "deep" },
+      ],
+      build: poseFarmerMarch,
+    },
+  ]),
+  session({
     id: "stretch-30",
     music: "calm",
     title: "Stretch",
@@ -2941,6 +3040,85 @@ function poseNordicBox(color, marks, marker) {
 function poseNordicCurl(color, marks, marker) {
   return nordicPhases({ color, marks, marker },
     nordicPose(0), nordicPose(74, reach(12, 23)), [nordicPose(40, { shoulder: 10, elbow: 85 })]);
+}
+
+// Dumbbell poses. The weight sits in the hand, square to the forearm.
+function inHand(limb, s, color) {
+  const [x, y] = [limb.wrist[0] - limb.elbow[0], limb.wrist[1] - limb.elbow[1]];
+  return dumbbell(limb.wrist, (Math.atan2(y, x) * 180) / Math.PI + 90, s, color);
+}
+
+const DUMBBELLS = {
+  behind: (j) => inHand(j.far, j.scale || 1, FAR),
+  front: (j) => inHand(j.near, j.scale || 1),
+};
+
+const bothSides = (limb) => ({ near: limb, far: limb });
+
+function poseFloorPress(color, marks, marker) {
+  const pose = (shoulder, elbow) => bothSides({ ...FEET_FLAT, shoulder, elbow });
+  return phases({
+    color, marks, marker, face: 1, lie: true, hip: [140, 120], torso: -89, floor: 186, gap: 4,
+    behind: (j) => plate(j.far.wrist[0], j.far.wrist[1], 8 * (j.scale || 1)),
+    front: (j) => plate(j.near.wrist[0], j.near.wrist[1], 8 * (j.scale || 1)),
+  }, pose(85, 95), pose(180, 0));
+}
+
+function posePullover(color, marks, marker) {
+  const pose = (shoulder) => bothSides({ ...FEET_FLAT, shoulder, elbow: 8 });
+  return phases({
+    color, marks, marker, face: 1, lie: true, hip: [140, 120], torso: -89, floor: 186, gap: 4,
+    front(j) {
+      const { elbow, wrist } = j.near;
+      const deg = (Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]) * 180) / Math.PI;
+      return dumbbell(along(elbow, wrist, 1.3), deg, j.scale || 1);
+    },
+  }, pose(176), pose(250));
+}
+
+function bentOver(color, marks, marker, start, finish) {
+  const legs = { hip: 34, knee: 27, foot: 0 };
+  return phases({ color, marks, marker, face: 1, hip: [110, 107], torso: 45, floor: 186, gap: 4, ...DUMBBELLS },
+    bothSides({ ...legs, ...start }), bothSides({ ...legs, ...finish }));
+}
+
+function poseBentRow(color, marks, marker) {
+  return bentOver(color, marks, marker, { shoulder: 0, elbow: 0 }, { shoulder: -62, elbow: 72 });
+}
+
+function poseDumbbellPressBack(color, marks, marker) {
+  return bentOver(color, marks, marker, { shoulder: -55, elbow: 85 }, { shoulder: -55, elbow: -8 });
+}
+
+function frontArms(out, elbow) {
+  const limb = { ...STAND_FRONT, out, elbow };
+  return { left: limb, right: limb };
+}
+
+function poseShoulderPress(color, marks, marker) {
+  return phases({
+    view: "front", color, marks, marker, hip: [130, 100], stance: 8, floor: 186,
+    front: (j) => inHand(j.left, j.scale || 1) + inHand(j.right, j.scale || 1),
+  }, frontArms(60, -120), frontArms(165, -15));
+}
+
+function poseSideRaise(color, marks, marker) {
+  return phases({
+    view: "front", color, marks, marker, hip: [130, 100], stance: 8, floor: 186,
+    front: (j) => [j.left, j.right].map((arm) => plate(arm.wrist[0], arm.wrist[1], 8 * (j.scale || 1))).join(""),
+  }, frontArms(10, -6), frontArms(84, -6));
+}
+
+function poseHammerCurl(color, marks, marker) {
+  const pose = (shoulder, elbow) => bothSides({ hip: 0, knee: 0, foot: 0, shoulder, elbow });
+  return phases({ color, marks, marker, face: 1, hip: [130, 101], torso: 0, floor: 186, gap: 4, ...DUMBBELLS },
+    pose(0, 6), pose(8, 130));
+}
+
+function poseFarmerMarch(color, marks, marker) {
+  const stand = { hip: 0, knee: 0, foot: 0, shoulder: 0, elbow: 4 };
+  return phases({ color, marks, marker, face: 1, hip: [130, 101], torso: 0, floor: 186, gap: 4, far: stand, ...DUMBBELLS },
+    { near: stand }, { near: { ...stand, hip: 70, knee: 80, foot: 10 } });
 }
 
 function esc(value) {
