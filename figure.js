@@ -393,6 +393,16 @@ function cableRig(post, end, color) {
   return `<rect x="${n(x)}" y="${n(top)}" width="6" height="${n(bottom - top)}" rx="2" fill="#d5dce3"/><rect x="${n(x - 5)}" y="${n(bottom - 3)}" width="16" height="4" rx="1" fill="#c5ced6"/><circle cx="${n(x + 3)}" cy="${n(y)}" r="5.5" fill="#f7f8f6" stroke="#7d8792" stroke-width="2"/><line x1="${n(x + 9)}" y1="${n(y)}" x2="${n(end[0])}" y2="${n(end[1])}" stroke="${color}" stroke-width="2.3"/><circle cx="${n(end[0])}" cy="${n(end[1])}" r="4.6" fill="none" stroke="${color}" stroke-width="2.2"/>`;
 }
 
+// An adjustable bench: the back pad runs from lo to hi, the seat goes dir from lo.
+function inclineBench(lo, hi, dir, floorY, s = 1) {
+  const line = (a, b, w, color) => `<line x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}" stroke="${color}" stroke-width="${n(w * s)}" stroke-linecap="round"/>`;
+  const seat = [lo[0] + dir * 30 * s, lo[1]];
+  const foot = [lo[0] - dir * 26 * s, floorY - 2 * s];
+  const toe = [lo[0] + dir * 24 * s, floorY - 2 * s];
+  return line(foot, toe, 4, "#c5ced6") + line([lo[0] + dir * 12 * s, lo[1]], [lo[0] + dir * 12 * s, floorY - 3 * s], 4, "#c5ced6")
+    + line(along(lo, hi, 0.55), [foot[0] + dir * 6 * s, foot[1]], 3, "#c5ced6") + line(lo, seat, 7, "#8b949d") + line(lo, hi, 7, "#8b949d");
+}
+
 // One column of a cable machine: its pulley slides to y, and the cable runs to the hand.
 function cableColumn(x, y, floorY, hand, color, s = 1) {
   const top = Math.max(4, floorY - 174 * s);

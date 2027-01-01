@@ -970,6 +970,84 @@ const categories = [
     ],
   },
   {
+    id: "incline-dumbbells",
+    title: "Incline bench dumbbells",
+    kicker: "Upper body, adjustable bench",
+    target: "Chest, back, shoulders, arms",
+    color: "#b26a00",
+    ink: "#7a4800",
+    exercises: [
+      {
+        id: "incline-press",
+        n: 1,
+        name: "Incline press",
+        dose: "3 × 8",
+        cue: "Bench at 30–45°. Feet flat. Lower the weights beside the chest, then press up over the shoulders.",
+        marks: [
+          { on: "chest", t: "Upper chest", place: "bl" },
+          { on: "near.upper", t: "Triceps", place: "tr", tone: "deep" },
+        ],
+        build: poseInclinePress,
+      },
+      {
+        id: "chest-supported-row",
+        n: 2,
+        name: "Chest-supported row",
+        dose: "3 × 10",
+        cue: "Lie face down on the bench, legs long. Pull the elbows to the hips, squeeze, then lower slowly.",
+        marks: [
+          { on: "chest", t: "Upper back", place: "tl" },
+        ],
+        build: poseSupportedRow,
+      },
+      {
+        id: "bench-y-raise",
+        n: 3,
+        name: "Face-down Y raise",
+        dose: "3 × 8, light",
+        cue: "Chest on the bench, thumbs up. Lift the arms into a Y, in line with the body. No shrugging.",
+        marks: [
+          { on: "chest", t: "Upper back", place: "tl" },
+          { on: "near.upper", t: "Shoulders", place: "br", tone: "deep" },
+        ],
+        build: poseBenchYRaise,
+      },
+      {
+        id: "incline-curl",
+        n: 4,
+        name: "Incline curl",
+        dose: "3 × 8, light",
+        cue: "Lie back and let the arms hang straight down. Curl up without moving the elbows. Lower slowly.",
+        marks: [
+          { on: "near.upper", t: "Biceps", place: "ml" },
+        ],
+        build: poseInclineCurl,
+      },
+      {
+        id: "incline-triceps",
+        n: 5,
+        name: "Incline triceps extension",
+        dose: "3 × 8, light",
+        cue: "Arms up over the shoulders. Bend only the elbows to lower beside the head, then straighten.",
+        marks: [
+          { on: "near.upper", t: "Triceps", place: "tr" },
+        ],
+        build: poseInclineTriceps,
+      },
+      {
+        id: "seated-press",
+        n: 6,
+        name: "Seated shoulder press",
+        dose: "3 × 8",
+        cue: "Bench almost upright, back against it. Press from the shoulders to straight arms. Lower slowly.",
+        marks: [
+          { on: "near.upper", t: "Shoulders", place: "tr" },
+        ],
+        build: poseSeatedPress,
+      },
+    ],
+  },
+  {
     id: "cable-machine",
     title: "Cable machine",
     kicker: "Two adjustable pulleys",
@@ -980,6 +1058,7 @@ const categories = [
       {
         id: "lat-pulldown",
         n: 1,
+        stage: "High pulley",
         name: "Kneeling pulldown",
         dose: "3 × 10",
         cue: "Pulleys at the top, a handle in each hand. Kneel facing the machine. Pull the elbows to the ribs.",
@@ -987,8 +1066,21 @@ const categories = [
         build: posePulldown,
       },
       {
-        id: "rope-pushdown",
+        id: "straight-arm-pulldown",
         n: 2,
+        stage: "High pulley",
+        name: "Straight-arm pulldown",
+        dose: "3 × 10, light",
+        cue: "Pulley at the top, rope or bar. Arms long, elbows soft. Sweep the hands down to the thighs.",
+        marks: [
+          { on: "chest", t: "Lats", place: "tl" },
+        ],
+        build: poseStraightArm,
+      },
+      {
+        id: "rope-pushdown",
+        n: 3,
+        stage: "High pulley",
         name: "Rope pushdown",
         dose: "3 × 10",
         cue: "Pulley at the top, rope on. Elbows stay by the ribs. Push down until straight, rise slowly.",
@@ -997,7 +1089,8 @@ const categories = [
       },
       {
         id: "rope-crunch",
-        n: 3,
+        n: 4,
+        stage: "High pulley",
         name: "Kneeling rope crunch",
         dose: "3 × 10",
         cue: "Pulley at the top. Hold the rope by the head. Curl the ribs toward the hips. Hips stay still.",
@@ -1005,8 +1098,19 @@ const categories = [
         build: poseRopeCrunch,
       },
       {
+        id: "cable-fly",
+        n: 5,
+        stage: "High pulley",
+        name: "High-to-low cable fly",
+        dose: "3 × 10, light",
+        cue: "Pulleys at the top, facing away. Elbows soft. Sweep the hands down and together in front of the hips.",
+        marks: [{ on: "chest", t: "Chest", place: "tr" }],
+        build: poseCableFly,
+      },
+      {
         id: "cable-press",
-        n: 4,
+        n: 6,
+        stage: "Chest height",
         name: "Standing chest press",
         dose: "3 × 10",
         cue: "Pulleys at chest height, facing away. One foot forward. Press straight ahead, return slowly.",
@@ -1018,7 +1122,8 @@ const categories = [
       },
       {
         id: "cable-row",
-        n: 5,
+        n: 7,
+        stage: "Chest height",
         name: "Standing row",
         dose: "3 × 10",
         cue: "Pulleys at chest height, facing the machine. Knees soft. Pull the elbows back, squeeze, return slowly.",
@@ -1027,7 +1132,8 @@ const categories = [
       },
       {
         id: "cable-squat",
-        n: 6,
+        n: 8,
+        stage: "Low pulley",
         name: "Cable squat",
         dose: "3 × 10",
         cue: "Pulley at the bottom, rope in both hands. Sit back and down, chest tall. Push the floor away.",
@@ -1039,7 +1145,8 @@ const categories = [
       },
       {
         id: "pull-through",
-        n: 7,
+        n: 9,
+        stage: "Low pulley",
         name: "Cable pull-through",
         dose: "3 × 10",
         cue: "Pulley at the bottom, facing away, rope between the legs. Push the hips back, then stand and squeeze.",
@@ -1050,8 +1157,70 @@ const categories = [
         build: posePullThrough,
       },
       {
+        id: "low-row",
+        n: 10,
+        stage: "Low pulley",
+        name: "Low cable row",
+        dose: "3 × 10",
+        cue: "Pulleys at the bottom, facing the machine. Push the hips back, flat back. Pull the elbows to the hips.",
+        marks: [
+          { on: "chest", t: "Upper back", place: "tl" },
+        ],
+        build: poseLowRow,
+      },
+      {
+        id: "cable-shoulder-press",
+        n: 11,
+        stage: "Low pulley",
+        name: "Cable shoulder press",
+        dose: "3 × 8",
+        cue: "Pulleys at the bottom, facing away. Start with hands at the shoulders. Press up, ribs down.",
+        marks: [
+          { on: "left.upper", t: "Shoulders", place: "ml" },
+        ],
+        build: poseCableShoulderPress,
+      },
+      {
+        id: "cable-side-raise",
+        n: 12,
+        stage: "Low pulley",
+        name: "One-arm side raise",
+        dose: "3 × 8 each, light",
+        cue: "Pulley at the bottom, side on, handle in the far hand. Lift to shoulder height. Lower slowly.",
+        marks: [
+          { on: "right.upper", t: "Shoulders", place: "tr" },
+        ],
+        build: poseCableSideRaise,
+      },
+      {
+        id: "y-raise",
+        n: 13,
+        stage: "Low pulley",
+        name: "Cable Y raise",
+        dose: "3 × 8, light",
+        cue: "Face the machine, pulleys at the bottom. Hold each handle in the opposite hand. Lift up and out into a Y.",
+        marks: [
+          { on: "chest", t: "Upper back", place: "br" },
+          { on: "left.upper", t: "Shoulders", place: "ml", tone: "deep" },
+        ],
+        build: poseYRaise,
+      },
+      {
+        id: "overhead-triceps",
+        n: 14,
+        stage: "Low pulley",
+        name: "Overhead triceps press",
+        dose: "3 × 10",
+        cue: "Pulley at the bottom, facing away, rope behind the head. Elbows stay high. Straighten the arms.",
+        marks: [
+          { on: "near.upper", t: "Triceps", place: "mr" },
+        ],
+        build: poseOverheadTriceps,
+      },
+      {
         id: "rope-curl",
-        n: 8,
+        n: 15,
+        stage: "Low pulley",
         name: "Rope curl",
         dose: "3 × 10",
         cue: "Pulley at the bottom, rope on. Elbows by the ribs. Curl up, then take two seconds to lower.",
@@ -1278,6 +1447,43 @@ const sessions = [
     reuse("farmer-march", { time: [2, 45, 15] }),
   ]),
   session({
+    id: "incline-30",
+    title: "Incline bench dumbbells",
+    gear: "a pair of dumbbells and an adjustable bench",
+    target: "Chest, back, shoulders, arms",
+    note: "Beginner level. Set the bench to 30–45° and leave it there until the seated press, then raise it almost upright. Tap Pause while you do. Check that the bench is locked and can't roll. Go lighter than on the floor press, and lighter still for the Y raise, curl, and triceps. Keep two good reps in you. Stop for any sharp pain.",
+    color: "#b26a00",
+    ink: "#7a4800",
+  }, [
+    {
+      id: "arm-circle",
+      name: "Arm circles",
+      time: [2, 45, 15],
+      cue: "Warm up with no weights. Big, slow circles. Forward in round one, backward in round two.",
+      marks: [{ on: "near.upper", t: "Shoulders", place: "tr" }],
+      build: poseArmCircle,
+    },
+    {
+      id: "shoulder-squeeze",
+      name: "Shoulder blade squeeze",
+      time: [2, 45, 15],
+      cue: "Still no weights. Arms forward, then pull the elbows back and squeeze for two seconds.",
+      marks: [{ on: "chest", t: "Upper back", place: "tr" }],
+      build: poseShoulderSqueeze,
+    },
+    reuse("incline-press", { time: [4, 30, 30] }),
+    reuse("chest-supported-row", { time: [4, 30, 30] }),
+    reuse("bench-y-raise", { time: [3, 30, 30] }),
+    reuse("incline-curl", { time: [3, 30, 30] }),
+    reuse("incline-triceps", { time: [3, 30, 30] }),
+    reuse("seated-press", { time: [4, 30, 30] }),
+    reuse("incline-pushup", {
+      time: [3, 20, 40],
+      cue: "Hands on something high and solid, like a counter or wall. Body in one line. Stop before the form slips.",
+    }),
+    reuse("farmer-march", { time: [2, 45, 15] }),
+  ]),
+  session({
     id: "cable-30",
     title: "Cable machine",
     gear: "cable machine, handles, and rope",
@@ -1302,6 +1508,33 @@ const sessions = [
     reuse("cable-squat", { time: [3, 30, 30] }),
     reuse("pull-through", { time: [4, 30, 30] }),
     reuse("rope-curl", { time: [3, 30, 30] }),
+  ]),
+  session({
+    id: "cable-upper-30",
+    title: "Cable upper body",
+    gear: "cable machine, handles, and rope",
+    target: "Chest, back, shoulders, arms",
+    note: "Beginner level. Slide the bench out of the way. The pulleys go from high, to chest height, to low. Tap Pause while you move them, and check that the pin clicks in. Use the lightest plates for the straight-arm pulldown, fly, and Y raise. Keep two good reps in you. Stop for any sharp pain.",
+    color: "#5c6bc0",
+    ink: "#3a4a9f",
+  }, [
+    {
+      id: "arm-circle",
+      name: "Arm circles",
+      time: [2, 45, 15],
+      cue: "Warm up. Big, slow circles. Forward in round one, backward in round two.",
+      marks: [{ on: "near.upper", t: "Shoulders", place: "tr" }],
+      build: poseArmCircle,
+    },
+    reuse("lat-pulldown", { time: [3, 30, 30] }),
+    reuse("straight-arm-pulldown", { time: [3, 30, 30] }),
+    reuse("cable-fly", { time: [3, 30, 30] }),
+    reuse("cable-press", { time: [4, 30, 30] }),
+    reuse("cable-row", { time: [4, 30, 30] }),
+    reuse("cable-shoulder-press", { time: [3, 30, 30] }),
+    reuse("y-raise", { time: [3, 30, 30] }),
+    reuse("overhead-triceps", { time: [3, 30, 30] }),
+    reuse("rope-curl", { time: [2, 30, 30] }),
   ]),
   session({
     id: "stretch-30",
@@ -3264,6 +3497,60 @@ function poseFarmerMarch(color, marks, marker) {
     { near: stand }, { near: { ...stand, hip: 70, knee: 80, foot: 10 } });
 }
 
+// Incline bench poses. The back pad runs along the trunk: under the back when
+// lying face up, under the chest when face down.
+function onBench(faceUp, prop) {
+  return {
+    face: 1, floor: 186, gap: 4,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      const len = Math.hypot(j.shoulder[0] - j.hip[0], j.shoulder[1] - j.hip[1]);
+      const [ux, uy] = [(j.shoulder[0] - j.hip[0]) / len, (j.shoulder[1] - j.hip[1]) / len];
+      const side = faceUp ? 1 : -1;
+      const pad = (t) => [j.hip[0] + (ux * t + uy * 11 * side) * s, j.hip[1] + (uy * t - ux * 11 * side) * s];
+      return inclineBench(pad(faceUp ? 0 : -24), pad(faceUp ? 72 : 54), side, floorY, s) + prop(j.far, s, FAR);
+    },
+    front: (j) => prop(j.near, j.scale || 1),
+  };
+}
+
+// A dumbbell seen end-on, for presses with the palms facing forward.
+const endOn = (limb, s) => plate(limb.wrist[0], limb.wrist[1], 8 * s);
+
+const FEET_DOWN = { ...step(40, 28), foot: 0 };
+const LEGS_LONG = { hip: -46, knee: 4, foot: 42 };
+
+function benchPhases(marked, torso, prop, start, finish) {
+  const faceUp = torso < 0;
+  const legs = faceUp ? FEET_DOWN : LEGS_LONG;
+  return phases({ ...marked, hip: [120, 130], torso, ...onBench(faceUp, prop) },
+    bothSides({ ...legs, ...start }), bothSides({ ...legs, ...finish }));
+}
+
+function poseInclinePress(color, marks, marker) {
+  return benchPhases({ color, marks, marker }, -50, endOn, { shoulder: 50, elbow: 130 }, { shoulder: 176, elbow: 4 });
+}
+
+function poseSupportedRow(color, marks, marker) {
+  return benchPhases({ color, marks, marker }, 50, inHand, { shoulder: 0, elbow: 0 }, { shoulder: -62, elbow: 72 });
+}
+
+function poseBenchYRaise(color, marks, marker) {
+  return benchPhases({ color, marks, marker }, 50, inHand, { shoulder: 4, elbow: 4 }, { shoulder: 126, elbow: 4 });
+}
+
+function poseInclineCurl(color, marks, marker) {
+  return benchPhases({ color, marks, marker }, -50, inHand, { shoulder: 0, elbow: 4 }, { shoulder: 6, elbow: 132 });
+}
+
+function poseInclineTriceps(color, marks, marker) {
+  return benchPhases({ color, marks, marker }, -50, inHand, { shoulder: 178, elbow: 4 }, { shoulder: 184, elbow: 92 });
+}
+
+function poseSeatedPress(color, marks, marker) {
+  return benchPhases({ color, marks, marker }, -10, endOn, { shoulder: 42, elbow: 136 }, { shoulder: 176, elbow: 4 });
+}
+
 // Cable machine poses. The column stands dx from a joint that stays put, with
 // its pulley at the given height above the floor.
 function atCable(dx, height, anchor = "ankle") {
@@ -3335,6 +3622,60 @@ function posePullThrough(color, marks, marker) {
 function poseRopeCurl(color, marks, marker) {
   const pose = (shoulder, elbow) => bothSides({ ...SOFT_KNEES, shoulder, elbow });
   return phases({ color, marks, marker, hip: [120, 101], torso: 2, ...atCable(60, PULLEY.low) }, pose(4, 10), pose(8, 128));
+}
+
+function poseStraightArm(color, marks, marker) {
+  const pose = (shoulder) => bothSides({ ...SOFT_KNEES, shoulder, elbow: 8 });
+  return phases({ color, marks, marker, hip: [120, 101], torso: 12, ...atCable(88, PULLEY.high) }, pose(112), pose(4));
+}
+
+function poseLowRow(color, marks, marker) {
+  const pose = (arms) => bothSides({ hip: 34, knee: 27, foot: 0, ...arms });
+  return phases({ color, marks, marker, hip: [110, 107], torso: 45, ...atCable(95, PULLEY.low) },
+    pose({ shoulder: 32, elbow: 4 }), pose({ shoulder: -55, elbow: 85 }));
+}
+
+function poseOverheadTriceps(color, marks, marker) {
+  const pose = (shoulder, elbow) => ({
+    near: { hip: 18, knee: 18, foot: 0, shoulder, elbow },
+    far: { hip: -12, knee: 16, foot: 10, shoulder, elbow },
+  });
+  return phases({ color, marks, marker, hip: [120, 101], torso: 6, ...atCable(-85, PULLEY.low) }, pose(160, 118), pose(168, 6));
+}
+
+// Front view between the two columns. links pairs each column with a hand.
+function betweenCables(height, links) {
+  return {
+    view: "front", hip: [130, 100], stance: 8, floor: 186,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return links.map(([side, hand]) => cableColumn(j.hip[0] + side * 84 * s, floorY - height * s, floorY, j[hand].wrist, ink, s)).join("");
+    },
+    front: (j, ink) => links.map(([, hand]) => disc(j[hand].wrist, 4 * (j.scale || 1), ink)).join(""),
+  };
+}
+
+const EACH_SIDE = [[-1, "left"], [1, "right"]];
+const CROSSED = [[-1, "right"], [1, "left"]];
+
+function poseCableFly(color, marks, marker) {
+  return phases({ color, marks, marker, ...betweenCables(PULLEY.high, EACH_SIDE) }, frontArms(98, 8), frontArms(8, 40));
+}
+
+function poseYRaise(color, marks, marker) {
+  return phases({ color, marks, marker, ...betweenCables(PULLEY.low, CROSSED) }, frontArms(8, 40), frontArms(138, -4));
+}
+
+function poseCableShoulderPress(color, marks, marker) {
+  return phases({ color, marks, marker, ...betweenCables(PULLEY.low, EACH_SIDE) }, frontArms(60, -120), frontArms(165, -15));
+}
+
+function poseCableSideRaise(color, marks, marker) {
+  const pose = (out) => ({
+    left: { ...STAND_FRONT, out: 48, elbow: 100 },
+    right: { ...STAND_FRONT, out, elbow: -6 },
+  });
+  return phases({ color, marks, marker, ...betweenCables(PULLEY.low, [[-1, "right"]]) }, pose(8), pose(84));
 }
 
 function esc(value) {
