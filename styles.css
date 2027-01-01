@@ -83,12 +83,88 @@ h1 {
 
 .chips[hidden] { display: none; }
 
-.tabs {
+.filter-top {
   display: flex;
-  gap: 22px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0 22px;
   margin-bottom: 12px;
   border-bottom: 1px solid #e4e1db;
 }
+
+.tabs {
+  display: flex;
+  gap: 22px;
+}
+
+.tab em {
+  margin-left: 6px;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.tab em:empty { display: none; }
+
+.search {
+  position: relative;
+  flex: 0 1 320px;
+  margin-bottom: 8px;
+}
+
+/* 16px text keeps iPhones from zooming in when the box is tapped. */
+.search input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 46px 8px 14px;
+  border: 1px solid #d5d1c9;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.search input::placeholder { color: #6d737c; opacity: 1; }
+
+.search input::-webkit-search-cancel-button { display: none; }
+
+.search-clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.search-clear[hidden] { display: none; }
+
+.search input:focus-visible,
+.search-clear:focus-visible,
+.no-match button:focus-visible { outline: 2px solid #17191d; outline-offset: 2px; }
+
+.no-match { padding: 20px 0 40px; }
+
+.no-match button {
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 8px 18px;
+  border: 1px solid #17191d;
+  border-radius: 10px;
+  background: #17191d;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.no-match[hidden],
+.no-match button[hidden] { display: none; }
 
 .tab {
   min-height: 44px;
@@ -692,6 +768,24 @@ h1 {
 
 @media (max-width: 760px) {
   .wrap { padding: 20px 16px 56px; }
+
+  .filter-top { flex-wrap: wrap; }
+
+  .search { flex: 1 0 100%; order: -1; margin-bottom: 4px; }
+
+  /* One row that swipes sideways, so the bar leaves room for the cards. */
+  .chips {
+    position: relative;
+    flex-wrap: nowrap;
+    margin: 0 -16px;
+    padding: 3px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip { flex: none; }
 
   .routine {
     grid-template-columns: 1fr;

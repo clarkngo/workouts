@@ -3409,8 +3409,11 @@ function tabOf(id) {
 function renderFilters() {
   const nav = document.querySelector("#filters");
   nav.innerHTML = `
-    <div class="tabs">
-      ${tabs.map((tab) => `<button type="button" class="tab" data-filter="${tab.id}" aria-pressed="false">${esc(tab.label)}</button>`).join("")}
+    <div class="filter-top">
+      <div class="tabs">
+        ${tabs.map((tab) => `<button type="button" class="tab" data-filter="${tab.id}" aria-pressed="false">${esc(tab.label)}<em></em></button>`).join("")}
+      </div>
+      ${searchHtml()}
     </div>
     ${tabs.map((tab) => `<div class="chips" data-tab="${tab.id}">${[
       chipHtml(tab.id, "All", tab.groups.reduce((sum, group) => sum + group.exercises.length, 0)),
@@ -3434,22 +3437,50 @@ function currentFilter() {
 
 function applyFilter(id) {
   const tab = tabOf(id);
-  const shown = tab.groups.filter((group) => id === tab.id || group.id === id);
+  const query = searchQuery();
+  // A search covers the whole tab, and the other tab shows its own count.
+  const found = new Map(tabs.map((each) => [each.id, each.groups.flatMap((group) => group.exercises
+    .filter((exercise) => query && searchMatches(searchIndex(exercise, group), query))
+    .map((exercise) => exercise.id))]));
+  const hits = found.get(tab.id);
+  const shown = tab.groups.filter((group) => (query
+    ? group.exercises.some((exercise) => hits.includes(exercise.id))
+    : id === tab.id || group.id === id));
   document.querySelectorAll(".routine").forEach((section) => {
     section.hidden = !shown.some((group) => group.id === section.dataset.cat);
   });
+  document.querySelectorAll(".card").forEach((card) => {
+    card.hidden = Boolean(query) && !hits.includes(card.id);
+    if (card.hidden) stopPlay(card.id);
+  });
   document.querySelectorAll(".chips").forEach((row) => {
-    row.hidden = row.dataset.tab !== tab.id;
+    row.hidden = Boolean(query) || row.dataset.tab !== tab.id;
   });
   document.querySelectorAll(".chip").forEach((button) => {
     button.setAttribute("aria-pressed", button.dataset.filter === id ? "true" : "false");
   });
+  // On phones the chips are one row that scrolls: bring the chosen one into view.
+  const row = document.querySelector(`.chips[data-tab="${tab.id}"]`);
+  const chosen = row.querySelector('[aria-pressed="true"]');
+  row.scrollLeft = chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;
   document.querySelectorAll(".tab").forEach((button) => {
     button.setAttribute("aria-pressed", button.dataset.filter === tab.id ? "true" : "false");
+    button.querySelector("em").textContent = query ? found.get(button.dataset.filter).length : "";
   });
-  document.querySelector("#status").textContent = id === tab.id
-    ? `Showing all ${tab.label.toLowerCase()}`
-    : `Showing ${shown[0].title}`;
+  const other = tabs.find((each) => each !== tab);
+  const elsewhere = found.get(other.id).length;
+  const empty = document.querySelector("#no-match");
+  empty.hidden = !query || hits.length > 0;
+  empty.querySelector("p").textContent = `No match for “${query}” in ${tab.label}.${elsewhere ? "" : " Try a move, a muscle, or equipment, like row, glutes, or cable."}`;
+  const jump = empty.querySelector("button");
+  jump.hidden = !elsewhere;
+  jump.dataset.to = other.id;
+  jump.textContent = `See ${elsewhere} in ${other.label}`;
+  document.querySelector("#status").textContent = query
+    ? `${hits.length} ${hits.length === 1 ? "match" : "matches"} in ${tab.label}`
+    : id === tab.id
+      ? `Showing all ${tab.label.toLowerCase()}`
+      : `Showing ${shown[0].title}`;
 }
 
 // Plays start to finish and back. A click plays three times; a hover plays
@@ -3571,5 +3602,6 @@ renderBoard();
 wirePlayback();
 wireSessions();
 wireVotes();
+wireSearch();
 applyFilter(currentFilter());
 window.addEventListener("hashchange", () => applyFilter(currentFilter()));
