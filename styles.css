@@ -776,13 +776,21 @@ h1 {
     column-gap: 16px;
   }
 
-  .slide svg { grid-row: 1 / 5; align-self: center; max-height: 100%; }
+  .slide svg { grid-row: 1 / 4; align-self: center; max-height: 100%; }
 
   .slide h2 { font-size: 24px; }
 
   .slide-cue { margin-top: 4px; font-size: 15px; }
 
-  .slide-tools { gap: 6px; margin-top: 8px; }
+  /* Thumbs go under the figure, which leaves the words their full height. */
+  .slide-tools { display: contents; }
+
+  .slide-tools .votes { grid-area: 4 / 1; }
+
+  .slide-tools .check { grid-area: 4 / 2; }
+
+  .slide-tools .votes,
+  .slide-tools .check { margin-top: 8px; }
 
   .slide-tools .check-open { padding: 8px 12px; }
 
@@ -793,6 +801,8 @@ h1 {
 @media (orientation: landscape) and (max-height: 450px), (orientation: portrait) and (max-height: 700px) {
   .slide:has(.check.open) { display: flex; }
 
+  .slide:has(.check.open)::before,
+  .slide:has(.check.open)::after,
   .slide:has(.check.open) svg,
   .slide:has(.check.open) .dose { display: none; }
 

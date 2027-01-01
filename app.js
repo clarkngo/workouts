@@ -1903,6 +1903,49 @@ const sessions = [
       cue: "Knees down is fine. Squeeze the glutes: this is the straight line you need in a Nordic.",
     }),
   ]),
+  session({
+    id: "bulgarian-30",
+    title: "Bulgarian prep",
+    gear: "chair and low step",
+    target: "Quads, glutes, balance",
+    note: "Beginner level. Do it once or twice a week with two days between. One leg per round, then switch. Use a chair and step that can't slide, and keep a wall or counter in reach. Go less deep if your knees hurt, and stop if the pain stays.",
+    color: "#6d8b3a",
+    ink: "#4b6324",
+  }, [
+    {
+      id: "march",
+      name: "Standing march",
+      time: [2, 45, 15],
+      cue: "Warm up. Lift one knee, then the other, and swing the arms.",
+      marks: [{ on: "near.thigh", t: "Hip flexors", place: "tr" }],
+      build: poseMarch,
+    },
+    reuse("glute-bridge", { time: [3, 30, 30] }),
+    reuse("box-squat", {
+      time: [3, 30, 30],
+      cue: "Sit back to a chair, touch it lightly, stand. Slow on the way down.",
+    }),
+    reuse("step-up", {
+      time: [4, 30, 30],
+      cue: "Low step. Push through the top foot and come down slowly. Switch legs each round.",
+    }),
+    reuse("bulgarian-held-split-squat", {
+      id: "held-split-squat",
+      time: [4, 30, 30],
+      cue: "One hand on a counter or wall. Feet stay put. Straight down and up. Switch legs each round.",
+    }),
+    reuse("bulgarian-low-split-squat", {
+      id: "low-split-squat",
+      time: [4, 20, 40],
+      cue: "Back toes on a low step, a hand on the wall if you like. Too hard? Keep both feet on the floor. Switch legs each round.",
+    }),
+    reuse("wall-hinge", { time: [3, 30, 30] }),
+    reuse("reverse-lunge", {
+      time: [4, 30, 30],
+      cue: "Step back, drop the back knee, stand up. Hold a wall if you wobble. Switch legs each round.",
+    }),
+    reuse("dead-bug", { time: [3, 30, 30] }),
+  ]),
 ];
 
 const groups = [...categories, ...sessions];
