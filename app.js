@@ -878,6 +878,188 @@ const categories = [
       },
     ],
   },
+  {
+    id: "dumbbells",
+    title: "Dumbbells",
+    kicker: "Upper body, no bench",
+    target: "Chest, back, shoulders, arms",
+    color: "#d81b60",
+    ink: "#a0134a",
+    exercises: [
+      {
+        id: "floor-press",
+        n: 1,
+        name: "Floor press",
+        dose: "3 × 10",
+        cue: "Lie down, knees bent. Press the weights over the chest. Lower until the upper arms touch the floor.",
+        marks: [
+          { on: "chest", t: "Chest", place: "tl" },
+          { on: "near.upper", t: "Triceps", place: "tr", tone: "deep" },
+        ],
+        build: poseFloorPress,
+      },
+      {
+        id: "bent-row",
+        n: 2,
+        name: "Bent-over row",
+        dose: "3 × 10",
+        cue: "Push the hips back, flat back. Pull the elbows toward the hips, then lower slowly.",
+        marks: [
+          { on: "chest", t: "Upper back", place: "tl" },
+          { on: "near.upper", t: "Biceps", place: "ml", tone: "deep" },
+        ],
+        build: poseBentRow,
+      },
+      {
+        id: "shoulder-press",
+        n: 3,
+        name: "Shoulder press",
+        dose: "3 × 8",
+        cue: "Start at shoulder height. Press up, lower slowly. Squeeze the glutes so the back doesn't arch.",
+        marks: [{ on: "left.upper", t: "Shoulders", place: "ml" }],
+        build: poseShoulderPress,
+      },
+      {
+        id: "pullover",
+        n: 4,
+        name: "Floor pullover",
+        dose: "3 × 10",
+        cue: "Hold one weight in both hands over the chest. Reach it back slowly. Stop before the ribs lift.",
+        marks: [{ on: "chest", t: "Lats", place: "top" }],
+        build: posePullover,
+      },
+      {
+        id: "side-raise",
+        n: 5,
+        name: "Side raise",
+        dose: "3 × 10, light",
+        cue: "Light weights. Lift the arms out to shoulder height, elbows soft. Lower slowly, no swinging.",
+        marks: [{ on: "left.upper", t: "Shoulders", place: "tl" }],
+        build: poseSideRaise,
+      },
+      {
+        id: "hammer-curl",
+        n: 6,
+        name: "Hammer curl",
+        dose: "3 × 10",
+        cue: "Palms face each other, elbows by the ribs. Curl up, then take two seconds to lower.",
+        marks: [{ on: "near.upper", t: "Biceps", place: "ml" }],
+        build: poseHammerCurl,
+      },
+      {
+        id: "press-back",
+        n: 7,
+        name: "Triceps press-back",
+        dose: "3 × 10, light",
+        cue: "Light weights. Hinge forward, elbows by the ribs. Straighten the arms behind you and squeeze.",
+        marks: [{ on: "near.upper", t: "Triceps", place: "tl" }],
+        build: poseDumbbellPressBack,
+      },
+      {
+        id: "farmer-march",
+        n: 8,
+        name: "Farmer march",
+        dose: "3 × 45 sec",
+        cue: "A weight in each hand, shoulders back. Lift one knee, then the other. Stand tall, don't sway.",
+        marks: [
+          { on: "near.fore", t: "Grip", place: "ml" },
+          { on: "abs", t: "Abs", place: "tl", tone: "deep" },
+        ],
+        build: poseFarmerMarch,
+      },
+    ],
+  },
+  {
+    id: "cable-machine",
+    title: "Cable machine",
+    kicker: "Two adjustable pulleys",
+    target: "Full body",
+    color: "#2e9e5b",
+    ink: "#1c6b3c",
+    exercises: [
+      {
+        id: "lat-pulldown",
+        n: 1,
+        name: "Kneeling pulldown",
+        dose: "3 × 10",
+        cue: "Pulleys at the top, a handle in each hand. Kneel facing the machine. Pull the elbows to the ribs.",
+        marks: [{ on: "chest", t: "Lats", place: "tl" }],
+        build: posePulldown,
+      },
+      {
+        id: "rope-pushdown",
+        n: 2,
+        name: "Rope pushdown",
+        dose: "3 × 10",
+        cue: "Pulley at the top, rope on. Elbows stay by the ribs. Push down until straight, rise slowly.",
+        marks: [{ on: "near.upper", t: "Triceps", place: "ml" }],
+        build: poseRopePushdown,
+      },
+      {
+        id: "rope-crunch",
+        n: 3,
+        name: "Kneeling rope crunch",
+        dose: "3 × 10",
+        cue: "Pulley at the top. Hold the rope by the head. Curl the ribs toward the hips. Hips stay still.",
+        marks: [{ on: "abs", t: "Abs", place: "tl" }],
+        build: poseRopeCrunch,
+      },
+      {
+        id: "cable-press",
+        n: 4,
+        name: "Standing chest press",
+        dose: "3 × 10",
+        cue: "Pulleys at chest height, facing away. One foot forward. Press straight ahead, return slowly.",
+        marks: [
+          { on: "chest", t: "Chest", place: "tl" },
+          { on: "near.upper", t: "Triceps", place: "br", tone: "deep" },
+        ],
+        build: poseCablePress,
+      },
+      {
+        id: "cable-row",
+        n: 5,
+        name: "Standing row",
+        dose: "3 × 10",
+        cue: "Pulleys at chest height, facing the machine. Knees soft. Pull the elbows back, squeeze, return slowly.",
+        marks: [{ on: "chest", t: "Upper back", place: "tl" }],
+        build: poseCableRow,
+      },
+      {
+        id: "cable-squat",
+        n: 6,
+        name: "Cable squat",
+        dose: "3 × 10",
+        cue: "Pulley at the bottom, rope in both hands. Sit back and down, chest tall. Push the floor away.",
+        marks: [
+          { on: "near.thigh", t: "Quads", place: "bl" },
+          { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+        ],
+        build: poseCableSquat,
+      },
+      {
+        id: "pull-through",
+        n: 7,
+        name: "Cable pull-through",
+        dose: "3 × 10",
+        cue: "Pulley at the bottom, facing away, rope between the legs. Push the hips back, then stand and squeeze.",
+        marks: [
+          { on: "hip", t: "Glutes", place: "tl" },
+          { on: "near.thigh", t: "Hamstrings", place: "mr", tone: "deep" },
+        ],
+        build: posePullThrough,
+      },
+      {
+        id: "rope-curl",
+        n: 8,
+        name: "Rope curl",
+        dose: "3 × 10",
+        cue: "Pulley at the bottom, rope on. Elbows by the ribs. Curl up, then take two seconds to lower.",
+        marks: [{ on: "near.upper", t: "Biceps", place: "ml" }],
+        build: poseRopeCurl,
+      },
+    ],
+  },
 ];
 
 // Sessions: timed 30-minute workouts. Each move runs
@@ -1086,79 +1268,40 @@ const sessions = [
       marks: [{ on: "chest", t: "Upper back", place: "tr" }],
       build: poseShoulderSqueeze,
     },
+    reuse("floor-press", { time: [4, 30, 30] }),
+    reuse("bent-row", { time: [4, 30, 30] }),
+    reuse("shoulder-press", { time: [4, 30, 30] }),
+    reuse("pullover", { time: [3, 30, 30] }),
+    reuse("side-raise", { time: [3, 30, 30] }),
+    reuse("hammer-curl", { time: [3, 30, 30] }),
+    reuse("press-back", { time: [3, 30, 30] }),
+    reuse("farmer-march", { time: [2, 45, 15] }),
+  ]),
+  session({
+    id: "cable-30",
+    title: "Cable machine",
+    gear: "cable machine, handles, and rope",
+    target: "Full body",
+    note: "Beginner level. Slide the bench out of the way. The pulleys go from high, to chest height, to low, so you only move them twice. Tap Pause while you do. Check that the pin clicks in before you pull. Start with a light plate and keep two good reps in you. Stop for any sharp pain.",
+    color: "#2e9e5b",
+    ink: "#1c6b3c",
+  }, [
     {
-      id: "floor-press",
-      name: "Floor press",
-      time: [4, 30, 30],
-      cue: "Lie down, knees bent. Press the weights over the chest. Lower until the upper arms touch the floor.",
-      marks: [
-        { on: "chest", t: "Chest", place: "tl" },
-        { on: "near.upper", t: "Triceps", place: "tr", tone: "deep" },
-      ],
-      build: poseFloorPress,
-    },
-    {
-      id: "bent-row",
-      name: "Bent-over row",
-      time: [4, 30, 30],
-      cue: "Push the hips back, flat back. Pull the elbows toward the hips, then lower slowly.",
-      marks: [
-        { on: "chest", t: "Upper back", place: "tl" },
-        { on: "near.upper", t: "Biceps", place: "ml", tone: "deep" },
-      ],
-      build: poseBentRow,
-    },
-    {
-      id: "shoulder-press",
-      name: "Shoulder press",
-      time: [4, 30, 30],
-      cue: "Start at shoulder height. Press up, lower slowly. Squeeze the glutes so the back doesn't arch.",
-      marks: [{ on: "left.upper", t: "Shoulders", place: "ml" }],
-      build: poseShoulderPress,
-    },
-    {
-      id: "pullover",
-      name: "Floor pullover",
-      time: [3, 30, 30],
-      cue: "Hold one weight in both hands over the chest. Reach it back slowly. Stop before the ribs lift.",
-      marks: [{ on: "chest", t: "Lats", place: "top" }],
-      build: posePullover,
-    },
-    {
-      id: "side-raise",
-      name: "Side raise",
-      time: [3, 30, 30],
-      cue: "Light weights. Lift the arms out to shoulder height, elbows soft. Lower slowly, no swinging.",
-      marks: [{ on: "left.upper", t: "Shoulders", place: "tl" }],
-      build: poseSideRaise,
-    },
-    {
-      id: "hammer-curl",
-      name: "Hammer curl",
-      time: [3, 30, 30],
-      cue: "Palms face each other, elbows by the ribs. Curl up, then take two seconds to lower.",
-      marks: [{ on: "near.upper", t: "Biceps", place: "ml" }],
-      build: poseHammerCurl,
-    },
-    {
-      id: "press-back",
-      name: "Triceps press-back",
-      time: [3, 30, 30],
-      cue: "Light weights. Hinge forward, elbows by the ribs. Straighten the arms behind you and squeeze.",
-      marks: [{ on: "near.upper", t: "Triceps", place: "tl" }],
-      build: poseDumbbellPressBack,
-    },
-    {
-      id: "farmer-march",
-      name: "Farmer march",
+      id: "march",
+      name: "Standing march",
       time: [2, 45, 15],
-      cue: "A weight in each hand, shoulders back. Lift one knee, then the other. Stand tall, don't sway.",
-      marks: [
-        { on: "near.fore", t: "Grip", place: "ml" },
-        { on: "abs", t: "Abs", place: "tl", tone: "deep" },
-      ],
-      build: poseFarmerMarch,
+      cue: "Warm up. Lift one knee, then the other, and swing the arms.",
+      marks: [{ on: "near.thigh", t: "Hip flexors", place: "tr" }],
+      build: poseMarch,
     },
+    reuse("lat-pulldown", { time: [4, 30, 30] }),
+    reuse("rope-pushdown", { time: [3, 30, 30] }),
+    reuse("rope-crunch", { time: [3, 30, 30] }),
+    reuse("cable-press", { time: [4, 30, 30] }),
+    reuse("cable-row", { time: [4, 30, 30] }),
+    reuse("cable-squat", { time: [3, 30, 30] }),
+    reuse("pull-through", { time: [4, 30, 30] }),
+    reuse("rope-curl", { time: [3, 30, 30] }),
   ]),
   session({
     id: "stretch-30",
@@ -3119,6 +3262,79 @@ function poseFarmerMarch(color, marks, marker) {
   const stand = { hip: 0, knee: 0, foot: 0, shoulder: 0, elbow: 4 };
   return phases({ color, marks, marker, face: 1, hip: [130, 101], torso: 0, floor: 186, gap: 4, far: stand, ...DUMBBELLS },
     { near: stand }, { near: { ...stand, hip: 70, knee: 80, foot: 10 } });
+}
+
+// Cable machine poses. The column stands dx from a joint that stays put, with
+// its pulley at the given height above the floor.
+function atCable(dx, height, anchor = "ankle") {
+  return {
+    face: 1, floor: 186, gap: 4,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return cableColumn(j.near[anchor][0] + dx * s, floorY - height * s, floorY, j.near.wrist, ink, s);
+    },
+    front: (j, ink) => disc(j.near.wrist, 4 * (j.scale || 1), ink),
+  };
+}
+
+const PULLEY = { high: 164, chest: 118, low: 14 };
+const SOFT_KNEES = { hip: 14, knee: 20, foot: 0 };
+
+function posePulldown(color, marks, marker) {
+  const pose = (arms) => bothSides({ ...KNEELING, ...arms });
+  return phases({ color, marks, marker, hip: [110, 120], torso: 4, ...atCable(58, PULLEY.high, "knee") },
+    pose(reach(22, -46)), pose(reach(16, 2)), [pose(reach(24, -22))]);
+}
+
+function poseRopePushdown(color, marks, marker) {
+  const pose = (elbow) => bothSides({ ...SOFT_KNEES, shoulder: 2, elbow });
+  return phases({ color, marks, marker, hip: [120, 101], torso: 8, ...atCable(55, PULLEY.high) }, pose(112), pose(6));
+}
+
+function poseRopeCrunch(color, marks, marker) {
+  // The hands stay beside the forehead as the trunk curls.
+  const pose = (torso, bend) => {
+    const [up, forward] = polar(torso, 22);
+    const [across, down] = polar(torso, 13);
+    return { torso, bend, nod: bend, ...bothSides({ ...KNEELING, ...reach(forward + across, down - up) }) };
+  };
+  return phases({ color, marks, marker, hip: [110, 120], ...atCable(92, PULLEY.high, "knee") },
+    pose(12, 0), pose(62, 10));
+}
+
+function poseCablePress(color, marks, marker) {
+  const pose = (torso, arms) => ({
+    torso,
+    near: { hip: 18, knee: 18, foot: 0, ...arms },
+    far: { hip: -12, knee: 16, foot: 10, ...arms },
+  });
+  return phases({ color, marks, marker, hip: [120, 101], ...atCable(-85, PULLEY.chest) },
+    pose(5, { shoulder: -38, elbow: 125 }), pose(8, { shoulder: 84, elbow: 4 }));
+}
+
+function poseCableRow(color, marks, marker) {
+  const pose = (arms) => bothSides({ ...SOFT_KNEES, ...arms });
+  return phases({ color, marks, marker, hip: [120, 101], torso: 4, ...atCable(92, PULLEY.chest) },
+    pose({ shoulder: 80, elbow: 5 }), pose({ shoulder: -40, elbow: 122 }));
+}
+
+function poseCableSquat(color, marks, marker) {
+  return phases({ color, marks, marker, ...atCable(92, PULLEY.low) },
+    squatPose([130, 101], 0, { hip: 0, knee: 0 }, { shoulder: 22, elbow: 10 }),
+    squatPose([106.6, 143.2], 36, { hip: 96, knee: 118 }, { shoulder: 55, elbow: 10 }),
+    [squatPose([109.3, 114.6], 18, { hip: 50, knee: 62 }, { shoulder: 38, elbow: 10 })]);
+}
+
+function posePullThrough(color, marks, marker) {
+  return phases({ color, marks, marker, ...atCable(-78, PULLEY.low) },
+    hingePose([100, 110], 70, { hip: 39.5, knee: 27.1 }, reach(-32, 40)),
+    hingePose([130, 101], 0, { hip: 0, knee: 0 }, reach(10, 48)),
+    [hingePose([114, 104], 36, { hip: 23.4, knee: 20.4 }, reach(-20, 45))]);
+}
+
+function poseRopeCurl(color, marks, marker) {
+  const pose = (shoulder, elbow) => bothSides({ ...SOFT_KNEES, shoulder, elbow });
+  return phases({ color, marks, marker, hip: [120, 101], torso: 2, ...atCable(60, PULLEY.low) }, pose(4, 10), pose(8, 128));
 }
 
 function esc(value) {
