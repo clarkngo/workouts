@@ -65,7 +65,10 @@ function slideHtml(exercise, group) {
     <h2>${esc(exercise.name)}</h2>
     <p class="dose">${esc(exercise.dose)}</p>
     <p class="slide-cue">${esc(exercise.cue)}</p>
-    ${votesHtml(exercise)}
+    <div class="slide-tools">
+      ${checkHtml({ ...exercise, id: `slide-${exercise.id}` })}
+      ${votesHtml(exercise)}
+    </div>
   </article>`;
 }
 
@@ -118,6 +121,7 @@ function enterStep(at, start, behavior) {
 }
 
 function showCard(card, behavior) {
+  closeCheck();
   run.card = card;
   part("count").textContent = `${card + 1} of ${run.group.exercises.length}`;
   part("back").disabled = card === 0;
@@ -199,6 +203,24 @@ function tick() {
   part("clock").textContent = clockText(seconds);
 }
 
+// Reading the form check holds the timer. Closing it, or moving on, picks the
+// timer up again unless it was already paused.
+function toggleCheck(box) {
+  if (box.classList.contains("open")) return closeCheck();
+  setCheck(box, true);
+  run.held = isRunning();
+  if (run.held) togglePause();
+}
+
+function closeCheck() {
+  const box = track.querySelector(".check.open");
+  if (!box) return;
+  setCheck(box, false);
+  const { held } = run;
+  run.held = false;
+  if (held && run.left != null) togglePause();
+}
+
 function togglePause() {
   if (run.done) return closeSession();
   if (run.left == null) {
@@ -223,18 +245,29 @@ function wireSessions() {
     const button = event.target.closest("[data-start]");
     if (button) openSession(button.dataset.start, Number(button.dataset.from || 0));
   });
-  part("pause").addEventListener("click", togglePause);
+  part("pause").addEventListener("click", () => {
+    togglePause();
+    if (isRunning()) closeCheck();
+  });
   part("back").addEventListener("click", () => moveBy(-1));
   part("next").addEventListener("click", () => moveBy(1));
   part("close").addEventListener("click", closeSession);
   // Tap the card: left side goes back, right side goes on, the middle pauses.
   track.addEventListener("click", (event) => {
+    const check = event.target.closest(".check");
+    if (check) {
+      if (event.target.closest(".check-open")) toggleCheck(check);
+      return;
+    }
     if (event.target.closest(".votes")) return;
     const box = track.getBoundingClientRect();
     const at = (event.clientX - box.left) / box.width;
     if (at < 0.3) moveBy(-1);
     else if (at > 0.7) moveBy(1);
-    else if (!run.done) togglePause();
+    else if (!run.done) {
+      togglePause();
+      if (isRunning()) closeCheck();
+    }
   });
   player.addEventListener("close", closeSession);
   player.addEventListener("keydown", (event) => {

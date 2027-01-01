@@ -415,6 +415,44 @@ h1 {
   line-height: 1.35;
 }
 
+.check { margin: 10px 14px 0; cursor: default; }
+
+.check-open {
+  display: block;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 8px 18px;
+  border: 1px solid #d5d1c9;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.check-open:hover { border-color: #17191d; }
+
+.check-open:focus-visible { outline: 2px solid #17191d; outline-offset: 2px; }
+
+.check-list {
+  margin: 12px 0 4px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.check-list[hidden] { display: none; }
+
+.check-list div + div { margin-top: 10px; }
+
+.check-list dt { font-weight: 700; }
+
+.check-list dd { margin: 0; color: #3e4651; }
+
+.check-right dt { color: #14603a; }
+
+.check-off dt { color: #a3341c; }
+
 .start,
 .start-here {
   display: block;
@@ -647,6 +685,25 @@ h1 {
   font-size: clamp(16px, 2.4vw, 20px);
 }
 
+/* The form check takes the place of the cue and the thumbs while it is open. */
+.slide-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.slide-tools .check,
+.slide-tools .votes { margin: 0; }
+
+.slide .check { max-width: 34rem; }
+
+.slide .check-list { margin: 10px 0 0; font-size: clamp(15px, 2.2vw, 18px); }
+
+.slide:has(.check.open) .slide-cue,
+.slide:has(.check.open) .votes { display: none; }
+
 .player-timer {
   grid-row: 4;
   padding: 14px 20px 20px;
@@ -725,9 +782,23 @@ h1 {
 
   .slide-cue { margin-top: 4px; font-size: 15px; }
 
-  .slide .votes { margin-top: 6px; }
+  .slide-tools { gap: 6px; margin-top: 8px; }
+
+  .slide-tools .check-open { padding: 8px 12px; }
 
   .player-buttons button { font-size: 17px; }
+}
+
+/* Short screens have no room for both, so an open form check hides the figure. */
+@media (orientation: landscape) and (max-height: 450px), (orientation: portrait) and (max-height: 700px) {
+  .slide:has(.check.open) { display: flex; }
+
+  .slide:has(.check.open) svg,
+  .slide:has(.check.open) .dose { display: none; }
+
+  .slide .check-list { font-size: 15px; }
+
+  .slide .check-list div + div { margin-top: 6px; }
 }
 
 .colophon {
@@ -802,7 +873,7 @@ h1 {
 }
 
 @media print {
-  .filters, .skip, .lede, .start, .start-here, .player, .votes, .votes-saved { display: none; }
+  .filters, .skip, .lede, .start, .start-here, .player, .check, .votes, .votes-saved { display: none; }
   .card { break-inside: avoid; }
   body { background: #fff; }
 }
