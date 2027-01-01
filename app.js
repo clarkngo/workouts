@@ -1251,6 +1251,62 @@ function reuse(id, changes) {
   return { ...source, stage: undefined, ...changes };
 }
 
+// Six steps up to a Bulgarian split squat. Most are cards from other sections,
+// so they get their own ids here and share the form check through `move`.
+function buildUp(info, moves) {
+  const exercises = moves.map((move, i) => ({
+    ...move, id: `${info.id}-${move.id}`, move: move.id, n: i + 1, stage: `Step ${i + 1}`,
+  }));
+  return { ...info, exercises };
+}
+
+const SPLIT_MARKS = [
+  { on: "near.thigh", t: "Quads", place: "tr" },
+  { on: "hip", t: "Glutes", place: "tl", tone: "deep" },
+];
+
+categories.splice(categories.findIndex((category) => category.id === "lunges") + 1, 0, buildUp({
+  id: "bulgarian",
+  title: "Bulgarian build-up",
+  kicker: "Stay on a step until it feels steady",
+  target: "Quads, glutes, balance",
+  color: "#6d8b3a",
+  ink: "#4b6324",
+}, [
+  reuse("box-squat", {
+    dose: "3 × 10",
+    cue: "Sit back to a chair, touch it lightly, stand. Move on when 3 × 10 feels steady.",
+  }),
+  reuse("step-up", {
+    dose: "3 × 8 each leg",
+    cue: "Start with a low step. Push through the top foot. Move on when you can come down slowly.",
+  }),
+  reuse("reverse-lunge", {
+    dose: "3 × 8 each leg",
+    cue: "Step back, drop the back knee, stand up. Move on when you don't wobble.",
+  }),
+  {
+    id: "held-split-squat",
+    name: "Supported split squat",
+    dose: "3 × 8 each leg",
+    cue: "Rest one hand on a counter or wall. Feet stay put. Go straight down and up. Move on when the hand barely helps.",
+    marks: SPLIT_MARKS,
+    build: poseHeldSplitSquat,
+  },
+  {
+    id: "low-split-squat",
+    name: "Low-step split squat",
+    dose: "3 × 6–8 each leg",
+    cue: "Toes of the back foot on a low step. Most of the weight on the front leg. Move on at 3 × 8 each leg.",
+    marks: SPLIT_MARKS,
+    build: poseLowSplitSquat,
+  },
+  reuse("bulgarian-split-squat", {
+    dose: "3 × 5–8 each leg",
+    cue: "Back foot on a bench or sofa. Go only as low as you control. Hold a wall at first if you need to.",
+  }),
+]));
+
 function session(info, moves) {
   let clock = 0;
   const exercises = moves.map(({ time: [rounds, work, rest], ...move }, i) => {
@@ -1259,6 +1315,7 @@ function session(info, moves) {
     return {
       ...move,
       id: `${info.id}-${move.id}`,
+      move: move.id,
       n: i + 1,
       stage: `Min ${from}–${clock}`,
       rounds,
@@ -2648,6 +2705,39 @@ function poseSplitSquat(color, marks, marker) {
     [splitPose([96, 125], 0, { hip: 70.5, knee: 70.4 }, { hip: 5, knee: 103.5 }, 60)]);
 }
 
+// The same stance with the back foot raised. The feet stay put and the hips
+// travel straight down; arms come from the hip height.
+function splitStance(hipY, raise, arms) {
+  return {
+    hip: [96, hipY],
+    torso: 0,
+    near: { ...step(34, 170 - hipY), foot: 0, ...SQ_ARMS_DOWN },
+    far: { ...step(-38.5, 157 - raise - hipY), foot: 60, ...SQ_ARMS_DOWN, ...arms },
+  };
+}
+
+function poseHeldSplitSquat(color, marks, marker) {
+  const pose = (hipY) => splitStance(hipY, 0, reach(28, 154 - hipY));
+  return phases({
+    color, marks, marker, face: 1, floor: 186, gap: 4,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return box(j.far.wrist[0] + s, j.far.wrist[1] + 3 * s, floorY, 34 * s);
+    },
+  }, pose(112), pose(138), [pose(125)]);
+}
+
+function poseLowSplitSquat(color, marks, marker) {
+  const pose = (hipY) => splitStance(hipY, 16);
+  return phases({
+    color, marks, marker, face: 1, floor: 186, gap: 4,
+    behind(j, ink, floorY) {
+      const s = j.scale || 1;
+      return box(j.far.toe[0] - 9 * s, j.far.toe[1] + 3 * s, floorY, 36 * s);
+    },
+  }, pose(111), pose(136), [pose(124)]);
+}
+
 function poseBulgarianSquat(color, marks, marker) {
   return phases({
     color,
@@ -3736,6 +3826,7 @@ function cardHtml(exercise, category) {
     <div class="title-row"><span></span><h3>${esc(exercise.name)}</h3><span class="n">${exercise.n}.</span></div>
     <p class="dose">${exercise.stage ? `<b class="stage-tag">${esc(exercise.stage)}</b>` : ""}${esc(exercise.dose)}</p>
     <p class="cue">${esc(exercise.cue)}</p>
+    ${checkHtml(exercise)}
     ${exercise.rounds ? `<button type="button" class="start-here" data-start="${category.id}" data-from="${exercise.n - 1}" aria-label="Start at ${esc(exercise.name)}">Start here</button>` : ""}
     ${votesHtml(exercise)}
   </article>`;
@@ -3932,7 +4023,7 @@ function wirePlayback() {
   const paused = new Set();
   document.querySelector("#routines").addEventListener("click", (event) => {
     const card = event.target.closest(".card");
-    if (!card || event.target.closest("[data-start], .votes")) return;
+    if (!card || event.target.closest("[data-start], .votes, .check")) return;
     const player = players.get(card.id);
     stopPlay(card.id);
     // A tap pauses the scrolling autoplay until the card leaves the middle.
@@ -3970,6 +4061,7 @@ renderBoard();
 wirePlayback();
 wireSessions();
 wireVotes();
+wireChecks();
 wireSearch();
 applyFilter(currentFilter());
 window.addEventListener("hashchange", () => applyFilter(currentFilter()));
