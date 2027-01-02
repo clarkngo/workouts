@@ -69,10 +69,7 @@ function slideHtml(exercise, group) {
     <p class="dose">${esc(exercise.dose)}</p>
     ${sidesHtml(exercise)}
     <p class="slide-cue">${esc(exercise.cue)}</p>
-    <div class="slide-tools">
-      ${checkHtml({ ...exercise, id: `slide-${exercise.id}` })}
-      ${votesHtml(exercise)}
-    </div>
+    ${checkHtml({ ...exercise, id: `slide-${exercise.id}` })}
   </article>`;
 }
 
@@ -288,7 +285,6 @@ function wireSessions() {
       return;
     }
     if (event.target.closest("[data-angle]")) return turnSlide();
-    if (event.target.closest(".votes")) return;
     const box = track.getBoundingClientRect();
     const at = (event.clientX - box.left) / box.width;
     if (at < 0.3) moveBy(-1);
