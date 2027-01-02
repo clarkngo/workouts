@@ -1937,7 +1937,7 @@ const sessions = [
     reuse("bulgarian-low-split-squat", {
       id: "low-split-squat",
       time: [4, 20, 40],
-      cue: "Back toes on a low step, a hand on the wall if you like. Too hard? Keep both feet on the floor. Switch legs each round.",
+      cue: "Back toes on a low step. Hold a wall if you like. Too hard? Back foot on the floor. Switch each round.",
     }),
     reuse("wall-hinge", { time: [3, 30, 30] }),
     reuse("reverse-lunge", {
@@ -2347,6 +2347,7 @@ function poseSwing(color, marks, marker) {
     color,
     marks,
     marker,
+    grip: true,
     face: 1,
     hip: [108, 112],
     torso: 52,
@@ -2370,6 +2371,7 @@ function poseGoblet(color, marks, marker) {
     color,
     marks,
     marker,
+    grip: true,
     face: 1,
     hip: [112, 116],
     torso: 6,
@@ -2496,7 +2498,7 @@ function posePlankUpDown(color, marks, marker) {
     far: { ...legs, shoulder: 0, elbow: 0 },
   }, [{
     torso: 77,
-    near: { hip: -77, knee: 0, foot: 72, shoulder: 0, elbow: 57 },
+    near: { hip: -77, knee: 0, foot: 72, ...reach(8, 42) },
     far: { hip: -77, knee: 0, foot: 72, shoulder: 0, elbow: 57 },
   }]);
 }
@@ -2525,6 +2527,7 @@ function poseTwistFeetDown(color, marks, marker) {
     near: { ...HEELS_DOWN, ...HANDS_CHEST },
     far: { ...HEELS_DOWN, ...HANDS_CHEST },
   }, {
+    twist: 55,
     near: { ...HEELS_DOWN, ...HANDS_FLOOR },
     far: { ...HEELS_DOWN, ...HANDS_FLOOR },
   });
@@ -2535,6 +2538,7 @@ function poseTwistFeetUp(color, marks, marker) {
     near: { ...FEET_UP, ...HANDS_CHEST },
     far: { ...FEET_UP, ...HANDS_CHEST },
   }, {
+    twist: 55,
     near: { ...FEET_UP, ...HANDS_FLOOR },
     far: { ...FEET_UP, ...HANDS_FLOOR },
   });
@@ -2543,18 +2547,20 @@ function poseTwistFeetUp(color, marks, marker) {
 function poseMedballTwist(color, marks, marker) {
   return phases({
     ...SEAT,
+    grip: true,
     color,
     marks,
     marker,
     torso: -38,
     front(j) {
       const at = along(j.near.wrist, j.far.wrist, 0.5);
-      return medball(at[0] + 4 * (j.scale || 1), at[1] - 3 * (j.scale || 1), 10 * (j.scale || 1));
+      return medball(at[0] + 4 * (j.scale || 1), at[1] - 3 * (j.scale || 1), 10 * (j.scale || 1), at[2]);
     },
   }, {
     near: { ...FEET_UP, ...HANDS_CHEST },
     far: { ...FEET_UP, ...HANDS_CHEST },
   }, {
+    twist: 55,
     near: { ...FEET_UP, ...HANDS_FLOOR },
     far: { ...FEET_UP, ...HANDS_FLOOR },
   });
@@ -2765,7 +2771,7 @@ function poseHeldSplitSquat(color, marks, marker) {
     color, marks, marker, face: 1, floor: 186, gap: 4,
     behind(j, ink, floorY) {
       const s = j.scale || 1;
-      return box(j.far.wrist[0] + s, j.far.wrist[1] + 3 * s, floorY, 34 * s);
+      return box(j.far.wrist[0] + s, j.far.wrist[1] + 3 * s, floorY, 34 * s, j.far.wrist[2], 12);
     },
   }, pose(112), pose(138), [pose(125)]);
 }
@@ -2877,7 +2883,7 @@ function holdingBell(color, marks, marker) {
     color,
     marks,
     marker,
-    face: 1,
+    grip: true, face: 1,
     floor: 186,
     front(j) {
       const s = j.scale || 1;
@@ -3198,6 +3204,7 @@ function poseWallSlide(color, marks, marker) {
     view: "front", color, marks, marker, hip: [130, 100], stance: 8, floor: 186,
     behind(j, ink, floorY) {
       const w = 130 * (j.scale || 1);
+      if (asSolid("backdrop", [j.hip[0], w, floorY])) return "";
       return `<rect x="${n(j.hip[0] - w / 2)}" y="16" width="${n(w)}" height="${n(floorY - 16)}" fill="#f1ece2"/>`;
     },
   }, pose(65, -100), pose(145, -25));
@@ -3286,6 +3293,7 @@ function poseRollerAngel(color, marks, marker) {
       // The roller seen from the side, under the spine from head to hips.
       const s = j.scale || 1;
       const left = j.head[0] - 8 * s;
+      if (asSolid("longRoller", [left, j.hip[0] + 8 * s, floorY, 15 * s])) return "";
       return `<rect x="${n(left)}" y="${n(floorY - 30 * s)}" width="${n(j.hip[0] + 8 * s - left)}" height="${n(30 * s)}" rx="${n(4 * s)}" fill="#f4f0e6" stroke="${BODY}" stroke-width="2.4"/>`;
     },
   }, pose(92), pose(268), [pose(180)]);
@@ -3496,7 +3504,8 @@ function poseMachineScissor(color, marks, marker) {
     ...ON_PAD, color, marks, marker, torso: -52, far: rest,
     behind: withMachine(1, (j, s, y) => {
       const x = j.hip[0] + 13 * s;
-      return { x, bar: barAgainst(j.far.hip, j.far.ankle, 11, [x, y], s) };
+      const rest = j.near.ankle[1] > j.far.ankle[1] ? j.near : j.far;
+      return { x, bar: barAgainst(rest.hip, rest.ankle, 11, [x, y], s) };
     }),
   }, { near: rest }, { near: { ...rest, hip: 138 } });
 }
@@ -3519,6 +3528,7 @@ function poseTowelSlide(color, marks, marker) {
     color, marks, marker, face: 1, ground: "hands", floor: 186, gap: 4,
     behind(j, ink, floorY) {
       const s = j.scale || 1;
+      if (asSolid("pad", [j.near.ankle[0] - 13 * s, floorY - 3 * s, 28 * s, 3 * s, ink])) return "";
       return `<rect x="${n(j.near.ankle[0] - 13 * s)}" y="${n(floorY - 5 * s)}" width="${n(28 * s)}" height="${n(4 * s)}" rx="2" fill="${ink}" opacity="0.45"/>`;
     },
   }, heelBridge(-114, 72, -30), heelBridge(-99, 113, -60), [heelBridge(-109, 93, -45)]);
@@ -3527,6 +3537,7 @@ function poseTowelSlide(color, marks, marker) {
 // A sofa with the ankles hooked under its front edge.
 function sofaOver(ankle, floorY, s) {
   const x = ankle[0] - 36 * s;
+  if (asSolid("sofa", [x, floorY])) return "";
   return `<rect x="${n(x + 3 * s)}" y="${n(floorY - 16 * s)}" width="${n(5 * s)}" height="${n(16 * s)}" fill="#b9b1a3"/><rect x="${n(x)}" y="${n(floorY - 46 * s)}" width="${n(46 * s)}" height="${n(30 * s)}" rx="${n(5 * s)}" fill="#ece6da" stroke="#b9b1a3" stroke-width="1.6"/>`;
 }
 
@@ -3581,19 +3592,19 @@ function poseFloorPress(color, marks, marker) {
   const pose = (shoulder, elbow) => bothSides({ ...FEET_FLAT, shoulder, elbow });
   return phases({
     color, marks, marker, face: 1, lie: true, hip: [140, 120], torso: -89, floor: 186, gap: 4,
-    behind: (j) => plate(j.far.wrist[0], j.far.wrist[1], 8 * (j.scale || 1)),
-    front: (j) => plate(j.near.wrist[0], j.near.wrist[1], 8 * (j.scale || 1)),
+    behind: (j) => endOn(j.far, j.scale || 1),
+    front: (j) => endOn(j.near, j.scale || 1),
   }, pose(85, 95), pose(180, 0));
 }
 
 function posePullover(color, marks, marker) {
   const pose = (shoulder) => bothSides({ ...FEET_FLAT, shoulder, elbow: 8 });
   return phases({
-    color, marks, marker, face: 1, lie: true, hip: [140, 120], torso: -89, floor: 186, gap: 4,
+    color, marks, marker, grip: true, face: 1, lie: true, hip: [140, 120], torso: -89, floor: 186, gap: 4,
     front(j) {
       const { elbow, wrist } = j.near;
       const deg = (Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]) * 180) / Math.PI;
-      return dumbbell(along(elbow, wrist, 1.3), deg, j.scale || 1);
+      return dumbbell(along(elbow, wrist, 1.3).slice(0, 2), deg, j.scale || 1);
     },
   }, pose(176), pose(250));
 }
@@ -3627,7 +3638,7 @@ function poseShoulderPress(color, marks, marker) {
 function poseSideRaise(color, marks, marker) {
   return phases({
     view: "front", color, marks, marker, hip: [130, 100], stance: 8, floor: 186,
-    front: (j) => [j.left, j.right].map((arm) => plate(arm.wrist[0], arm.wrist[1], 8 * (j.scale || 1))).join(""),
+    front: (j) => endOn(j.left, j.scale || 1) + endOn(j.right, j.scale || 1),
   }, frontArms(10, -6), frontArms(84, -6));
 }
 
@@ -3661,7 +3672,7 @@ function onBench(faceUp, prop) {
 }
 
 // A dumbbell seen end-on, for presses with the palms facing forward.
-const endOn = (limb, s) => plate(limb.wrist[0], limb.wrist[1], 8 * s);
+const endOn = (limb, s) => plate(limb.wrist[0], limb.wrist[1], 8 * s, limb.wrist[2]);
 
 const FEET_DOWN = { ...step(40, 28), foot: 0 };
 const LEGS_LONG = { hip: -46, knee: 4, foot: 42 };
@@ -3718,7 +3729,7 @@ function atCable(dx, height, anchor = "ankle") {
     face: 1, floor: 186, gap: 4,
     behind(j, ink, floorY) {
       const s = j.scale || 1;
-      return cableColumn(j.near[anchor][0] + dx * s, floorY - height * s, floorY, j.near.wrist, ink, s);
+      return cableColumn(j.near[anchor][0] + dx * s, floorY - height * s, floorY, j.near.wrist, ink, s, j.far.wrist);
     },
     front: (j, ink) => disc(j.near.wrist, 4 * (j.scale || 1), ink),
   };
@@ -3852,6 +3863,9 @@ function figureSvg(label, inner) {
   return `<svg viewBox="0 0 260 200" role="img" aria-label="${esc(label)}">${inner}</svg>`;
 }
 
+// The angle chosen for each card: 0 flat, 1 angled, 2 front, back, or top.
+const looks = new Map();
+
 function stillsHtml(exercise, phases) {
   return `
       <div class="phase">${figureSvg(`${exercise.name}, start`, phases.start)}<span>Start</span></div>
@@ -3859,15 +3873,17 @@ function stillsHtml(exercise, phases) {
 }
 
 function cardHtml(exercise, category) {
-  const phases = exercise.build(category.color, exercise.marks, `mk-${exercise.id}`);
+  const phases = filmOf(exercise, category.color, looks.get(exercise.id));
   const play = `<button type="button" class="play" data-play="${exercise.id}" aria-pressed="false" aria-label="Play ${esc(exercise.name)}">Play</button>`;
   return `<article class="card" id="${exercise.id}" style="--accent:${category.color}">
     ${play}
+    ${angleHtml(exercise, phases.view)}
     <div class="stage pair">
       ${stillsHtml(exercise, phases)}
     </div>
     <div class="title-row"><span></span><h3>${esc(exercise.name)}</h3><span class="n">${exercise.n}.</span></div>
     <p class="dose">${exercise.stage ? `<b class="stage-tag">${esc(exercise.stage)}</b>` : ""}${esc(exercise.dose)}</p>
+    ${sidesHtml(exercise)}
     <p class="cue">${esc(exercise.cue)}</p>
     ${checkHtml(exercise)}
     ${exercise.rounds ? `<button type="button" class="start-here" data-start="${category.id}" data-from="${exercise.n - 1}" aria-label="Start at ${esc(exercise.name)}">Start here</button>` : ""}
@@ -4005,26 +4021,19 @@ function ease(t) {
   return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 }
 
-function poseAt(keys, ms) {
-  const path = [...keys.keys(), ...[...keys.keys()].reverse().slice(1, -1)];
-  const spans = path.map((at) => (at === 0 ? HOLD_START : at === keys.length - 1 ? HOLD_FINISH : 0) + STEP);
-  const cycle = spans.reduce((sum, span) => sum + span, 0);
-  let t = ms % cycle;
-  for (let i = 0; i < path.length; i++) {
-    const from = path[i];
-    const to = path[(i + 1) % path.length];
-    const hold = spans[i] - STEP;
-    if (t < spans[i]) {
-      if (t < hold) return { spec: keys[from], at: from };
-      return { spec: tween(keys[from], keys[to], ease((t - hold) / STEP)), at: -1 };
-    }
-    t -= spans[i];
+function poseAt(loop, ms) {
+  let t = ms % cycleLength(loop);
+  for (let i = 0; i < loop.length; i++) {
+    const { spec, marks, hold } = loop[i];
+    if (t < hold) return { spec, marks };
+    if (t < hold + STEP) return { spec: tween(spec, loop[(i + 1) % loop.length].spec, ease((t - hold) / STEP)), marks: [] };
+    t -= hold + STEP;
   }
-  return { spec: keys[0], at: 0 };
+  return { spec: loop[0].spec, marks: [] };
 }
 
-function cycleLength(keys) {
-  return HOLD_START + HOLD_FINISH + STEP * 2 * (keys.length - 1);
+function cycleLength(loop) {
+  return loop.reduce((sum, { hold }) => sum + hold + STEP, 0);
 }
 
 function stopPlay(id) {
@@ -4043,8 +4052,7 @@ function stopPlay(id) {
 function startPlay(id, loops = LOOPS, by = "click") {
   const category = groups.find((item) => item.exercises.some((exercise) => exercise.id === id));
   const exercise = category.exercises.find((item) => item.id === id);
-  const phases = exercise.build(category.color, exercise.marks, `mk-${exercise.id}`);
-  const fit = fitMotion(phases.keys);
+  const phases = filmOf(exercise, category.color, looks.get(id));
   const card = document.getElementById(id);
   const stage = card.querySelector(".stage");
   stage.classList.add("playing");
@@ -4055,23 +4063,41 @@ function startPlay(id, loops = LOOPS, by = "click") {
   button.setAttribute("aria-pressed", "true");
   const player = { card, exercise, phases, raf: 0, by };
   players.set(id, player);
-  const total = cycleLength(phases.keys) * loops;
+  const total = cycleLength(phases.loop) * loops;
   const t0 = performance.now();
   const tick = (now) => {
     const ms = now - t0;
     if (ms >= total) return stopPlay(id);
-    const { spec, at } = poseAt(phases.keys, ms);
-    const marks = at === phases.keys.length - 1 ? phases.marks : [];
-    svg.innerHTML = figure({ ...spec, fit, marks });
+    const { spec, marks } = poseAt(phases.loop, ms);
+    svg.innerHTML = phases.draw(spec, marks);
     player.raf = requestAnimationFrame(tick);
   };
   player.raf = requestAnimationFrame(tick);
+}
+
+// Turns one card to its next angle, and keeps it moving if it was.
+function turnCard(id) {
+  const category = groups.find((item) => item.exercises.some((exercise) => exercise.id === id));
+  const exercise = category.exercises.find((item) => item.id === id);
+  const { view, views } = filmOf(exercise, category.color, looks.get(id));
+  looks.set(id, (views.indexOf(view) + 1) % views.length);
+  const film = filmOf(exercise, category.color, looks.get(id));
+  const card = document.getElementById(id);
+  const was = players.get(id);
+  stopPlay(id);
+  card.querySelector(".stage").innerHTML = stillsHtml(exercise, film);
+  const button = card.querySelector(".angle");
+  button.outerHTML = angleHtml(exercise, film.view);
+  card.querySelector(".angle").focus({ preventScroll: true });
+  if (was) startPlay(id, was.by === "click" ? LOOPS : Infinity, was.by);
 }
 
 function wirePlayback() {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const paused = new Set();
   document.querySelector("#routines").addEventListener("click", (event) => {
+    const angle = event.target.closest("[data-angle]");
+    if (angle) return turnCard(angle.dataset.angle);
     const card = event.target.closest(".card");
     if (!card || event.target.closest("[data-start], .votes, .check")) return;
     const player = players.get(card.id);

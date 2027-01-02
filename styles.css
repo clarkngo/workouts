@@ -324,6 +324,58 @@ h1 {
   text-transform: uppercase;
 }
 
+.angle {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid #e1ded8;
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.angle::after { content: "↻"; margin-left: 6px; }
+
+.angle:hover { border-color: #17191d; }
+
+.angle:focus-visible { outline: 2px solid #17191d; outline-offset: 2px; }
+
+.slide .angle {
+  top: 0;
+  left: 14px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14.5px;
+}
+
+.sides {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 6px;
+  color: #17191d;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sides svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  max-width: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .play::before {
   content: "";
   display: inline-block;
@@ -353,8 +405,8 @@ h1 {
   gap: 0;
 }
 
-/* Standing stretches finish under the Play button, so sessions leave it room. */
-.routine[data-cat$="-30"] .stage.pair { padding-top: 26px; }
+/* Leaves room for the angle and Play buttons. */
+.stage.pair { padding-top: 34px; }
 
 .phase span {
   display: block;
@@ -672,7 +724,7 @@ h1 {
 
 .slide:not(:last-child)::after { content: "›"; }
 
-.slide svg {
+.slide > svg {
   flex: 0 1 460px;
   min-height: 0;
   width: 100%;
@@ -786,18 +838,22 @@ h1 {
     column-gap: 16px;
   }
 
-  .slide svg { grid-row: 1 / 4; align-self: center; max-height: 100%; }
+  .slide > svg { grid-row: 1 / 5; align-self: center; max-height: 100%; }
 
   .slide h2 { font-size: 24px; }
+
+  .slide .dose { letter-spacing: 0.04em; }
+
+  .slide .sides { margin-top: 2px; }
 
   .slide-cue { margin-top: 4px; font-size: 15px; }
 
   /* Thumbs go under the figure, which leaves the words their full height. */
   .slide-tools { display: contents; }
 
-  .slide-tools .votes { grid-area: 4 / 1; }
+  .slide-tools .votes { grid-area: 5 / 1; }
 
-  .slide-tools .check { grid-area: 4 / 2; }
+  .slide-tools .check { grid-area: 5 / 2; }
 
   .slide-tools .votes,
   .slide-tools .check { margin-top: 8px; }
@@ -813,7 +869,9 @@ h1 {
 
   .slide:has(.check.open)::before,
   .slide:has(.check.open)::after,
-  .slide:has(.check.open) svg,
+  .slide:has(.check.open) > svg,
+  .slide:has(.check.open) .angle,
+  .slide:has(.check.open) .sides,
   .slide:has(.check.open) .dose { display: none; }
 
   .slide .check-list { font-size: 15px; }
@@ -893,7 +951,7 @@ h1 {
 }
 
 @media print {
-  .filters, .skip, .lede, .start, .start-here, .player, .check, .votes, .votes-saved { display: none; }
+  .filters, .skip, .lede, .start, .start-here, .player, .check, .angle, .play, .votes, .votes-saved { display: none; }
   .card { break-inside: avoid; }
   body { background: #fff; }
 }

@@ -6,6 +6,8 @@ const GET_READY = 5;
 let run = null;
 let sound = null;
 let screenLock = null;
+// The angle chosen in the player stays for the cards that follow.
+let sessionLook;
 
 const player = document.querySelector("#player");
 const track = player.querySelector(".slides");
@@ -59,11 +61,13 @@ function releaseScreen() {
 }
 
 function slideHtml(exercise, group) {
-  const { start } = exercise.build(group.color, exercise.marks);
+  const { start, view } = filmOf(exercise, group.color, sessionLook);
   return `<article class="slide" style="--accent:${group.color}" aria-label="${esc(exercise.name)}">
     <svg viewBox="0 0 260 200" role="img" aria-label="${esc(exercise.name)}">${start}</svg>
+    ${angleHtml(exercise, view)}
     <h2>${esc(exercise.name)}</h2>
     <p class="dose">${esc(exercise.dose)}</p>
+    ${sidesHtml(exercise)}
     <p class="slide-cue">${esc(exercise.cue)}</p>
     <div class="slide-tools">
       ${checkHtml({ ...exercise, id: `slide-${exercise.id}` })}
@@ -123,6 +127,7 @@ function enterStep(at, start, behavior) {
 function showCard(card, behavior) {
   closeCheck();
   run.card = card;
+  run.other = false;
   part("count").textContent = `${card + 1} of ${run.group.exercises.length}`;
   part("back").disabled = card === 0;
   part("next").disabled = card === run.group.exercises.length - 1;
@@ -132,19 +137,32 @@ function showCard(card, behavior) {
 
 function animateCard(card) {
   cancelAnimationFrame(run.raf);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const exercise = run.group.exercises[card];
-  const { keys, marks } = exercise.build(run.group.color, exercise.marks);
-  const fit = fitMotion(keys);
-  const svg = track.children[card].querySelector("svg");
+  const film = filmOf(exercise, run.group.color, sessionLook, run.other);
+  const slide = track.children[card];
+  slide.querySelector(".angle").outerHTML = angleHtml(exercise, film.view);
+  const svg = slide.querySelector("svg");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    svg.setAttribute("viewBox", "0 0 260 200");
+    svg.innerHTML = film.finish;
+    return;
+  }
   svg.setAttribute("viewBox", "-30 0 320 200");
   const t0 = performance.now();
   const draw = (now) => {
-    const { spec, at } = poseAt(keys, Math.max(0, now - t0));
-    svg.innerHTML = figure({ ...spec, fit, marks: at === keys.length - 1 ? marks : [] });
+    const { spec, marks } = poseAt(film.loop, Math.max(0, now - t0));
+    svg.innerHTML = film.draw(spec, marks);
     run.raf = requestAnimationFrame(draw);
   };
   run.raf = requestAnimationFrame(draw);
+}
+
+function turnSlide() {
+  const exercise = run.group.exercises[run.card];
+  const { view, views } = filmOf(exercise, run.group.color, sessionLook);
+  sessionLook = (views.indexOf(view) + 1) % views.length;
+  animateCard(run.card);
+  track.children[run.card].querySelector(".angle").focus({ preventScroll: true });
 }
 
 function drawStep() {
@@ -152,11 +170,21 @@ function drawStep() {
   const { exercises } = run.group;
   const next = run.steps[run.at + 1];
   const moving = next && next.card !== card;
+  // One side per round: show the side that is next while resting.
+  let side = "";
+  if (sidesOf(exercises[card]).mode === "one" && !moving && next) {
+    const other = (phase === "Rest" ? round + 1 : round) % 2 === 0;
+    side = phase === "Rest" ? ", now switch sides" : other ? ", other side" : ", first side";
+    if (other !== run.other) {
+      run.other = other;
+      animateCard(card);
+    }
+  }
   player.dataset.phase = phase;
   part("round").textContent = moving
     ? `Next: ${exercises[next.card].name}`
-    : `Round ${round} of ${exercises[card].rounds}`;
-  part("say").textContent = `${phase}. ${exercises[card].name}, round ${round} of ${exercises[card].rounds}`;
+    : `Round ${round} of ${exercises[card].rounds}${side}`;
+  part("say").textContent = `${phase}. ${exercises[card].name}, round ${round} of ${exercises[card].rounds}${side}`;
   drawPause();
 }
 
@@ -259,6 +287,7 @@ function wireSessions() {
       if (event.target.closest(".check-open")) toggleCheck(check);
       return;
     }
+    if (event.target.closest("[data-angle]")) return turnSlide();
     if (event.target.closest(".votes")) return;
     const box = track.getBoundingClientRect();
     const at = (event.clientX - box.left) / box.width;
