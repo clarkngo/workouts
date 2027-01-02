@@ -273,7 +273,55 @@ function figureFrom(spec, fit, both) {
     + show(moving.filter((m) => m.back))
     + solid.map(draw.slab).join("")
     + show(moving.filter((m) => !m.back))
-    + muscles.map((it) => labelSvg(it.mark, along(place(it.at[0]), place(it.at[1]), 0.5))).join("");
+    + labelsFor(muscles.map((it) => ({ mark: it.mark, at: along(place(it.at[0]), place(it.at[1]), 0.5) })), solidSpots([...body, ...props], place, s));
+}
+
+// Points over everything drawn, each with its radius, for labels to avoid.
+function solidSpots(solids, place, s) {
+  const line = (a, b, r) => {
+    const [p, q] = [place(a), place(b)];
+    const steps = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 4));
+    return Array.from({ length: steps + 1 }, (_, i) => [...along(p, q, i / steps), r * s]);
+  };
+  return solids.flatMap((it) => {
+    if (it.kind === "rod") return line(...it.at, Math.max(it.wa, it.wb) / 2);
+    if (it.kind === "trunk") return it.ribs.slice(1).flatMap((rib, i) => [0, 0.5, 1].flatMap((t) => line(along3(...it.ribs[i], t), along3(...rib, t), 6)));
+    if (it.kind === "ball" || it.kind === "sprite") return [[...place(it.at[0]), it.r * s]];
+    // Edges of a box or roller: a label may sit on a plain face.
+    return it.soft ? [] : it.at.map((p) => [...place(p), 2 * s]);
+  });
+}
+
+// Puts each label in the nearest clear spot, on the side its flat label uses
+// when there is a choice, with a thin line back to the muscle if it is far.
+function labelsFor(items, spots) {
+  const taken = [];
+  const gap = (box, [x, y, r]) => Math.hypot(Math.max(box[0] - x, 0, x - box[2]), Math.max(box[1] - y, 0, y - box[3])) - r;
+  return items.map(({ mark, at }) => {
+    const wide = mark.t.length * 5.9;
+    const liked = DIR[mark.place] || DIR.tl;
+    let best = null;
+    for (let reach = 22; reach <= 100; reach += 6) {
+      for (let turn = 0; turn < 360; turn += 15) {
+        const [c, d] = polar(turn, reach);
+        const x = at[0] + c + (c > 1 ? 0 : c < -1 ? -wide : -wide / 2);
+        const y = at[1] + d;
+        const box = [x, y - 9, x + wide, y + 3];
+        if (box[0] < 4 || box[2] > 256 || box[1] < 4 || box[3] > 198) continue;
+        const clash = spots.reduce((sum, spot) => sum + Math.max(0, 3 - gap(box, spot)), 0)
+          + taken.reduce((sum, b) => sum + (box[0] < b[2] + 4 && box[2] > b[0] - 4 && box[1] < b[3] + 2 && box[3] > b[1] - 2 ? 200 : 0), 0);
+        const agree = (c * liked[0] + d * liked[1]) / (reach * Math.hypot(...liked));
+        const cost = clash * 12 + reach - agree * 14;
+        if (!best || cost < best.cost) best = { cost, box, x, y };
+      }
+    }
+    if (!best) return labelSvg(mark, at);
+    taken.push(best.box);
+    const near = [Math.min(Math.max(at[0], best.box[0] - 2), best.box[2] + 2), Math.min(Math.max(at[1], best.box[1]), best.box[3])];
+    const far = Math.hypot(near[0] - at[0], near[1] - at[1]) > 20;
+    return (far ? `<line x1="${n(at[0])}" y1="${n(at[1])}" x2="${n(near[0])}" y2="${n(near[1])}" stroke="#6d737c" stroke-width="0.8"/>` : "")
+      + `<text x="${n(best.x)}" y="${n(best.y)}" fill="#6d737c" font-size="11" font-family="Archivo, Helvetica, sans-serif" font-weight="500">${mark.t}</text>`;
+  }).join("");
 }
 
 // Darker for faces that catch less light.

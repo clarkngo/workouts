@@ -3887,7 +3887,6 @@ function cardHtml(exercise, category) {
     <p class="cue">${esc(exercise.cue)}</p>
     ${checkHtml(exercise)}
     ${exercise.rounds ? `<button type="button" class="start-here" data-start="${category.id}" data-from="${exercise.n - 1}" aria-label="Start at ${esc(exercise.name)}">Start here</button>` : ""}
-    ${votesHtml(exercise)}
   </article>`;
 }
 
@@ -4099,7 +4098,7 @@ function wirePlayback() {
     const angle = event.target.closest("[data-angle]");
     if (angle) return turnCard(angle.dataset.angle);
     const card = event.target.closest(".card");
-    if (!card || event.target.closest("[data-start], .votes, .check")) return;
+    if (!card || event.target.closest("[data-start], .check")) return;
     const player = players.get(card.id);
     stopPlay(card.id);
     // A tap pauses the scrolling autoplay until the card leaves the middle.
@@ -4136,7 +4135,6 @@ renderFilters();
 renderBoard();
 wirePlayback();
 wireSessions();
-wireVotes();
 wireChecks();
 wireSearch();
 applyFilter(currentFilter());

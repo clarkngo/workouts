@@ -547,55 +547,6 @@ h1 {
 .start:focus-visible,
 .start-here:focus-visible { outline: 2px solid #17191d; outline-offset: 2px; }
 
-.votes {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.vote {
-  width: 56px;
-  height: 44px;
-  border: 1px solid #e1ded8;
-  border-radius: 10px;
-  background: #fff;
-  cursor: pointer;
-  font-size: 19px;
-}
-
-.vote:hover { border-color: #17191d; }
-
-.vote[aria-pressed="true"] {
-  border-color: #17191d;
-  background: #e9e5dc;
-  box-shadow: inset 0 0 0 1px #17191d;
-}
-
-.vote:focus-visible,
-.votes-saved button:focus-visible { outline: 2px solid #17191d; outline-offset: 2px; }
-
-.votes-saved {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-  color: #3e4651;
-}
-
-.votes-saved[hidden] { display: none; }
-
-.votes-saved button {
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid #d5d1c9;
-  border-radius: 10px;
-  background: #fff;
-  cursor: pointer;
-  font-weight: 600;
-}
-
 /* The session player fills the screen: card on top, timer below. */
 .in-session { overflow: hidden; }
 
@@ -747,24 +698,12 @@ h1 {
   font-size: clamp(16px, 2.4vw, 20px);
 }
 
-/* The form check takes the place of the cue and the thumbs while it is open. */
-.slide-tools {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.slide-tools .check,
-.slide-tools .votes { margin: 0; }
-
+/* The form check takes the place of the cue while it is open. */
 .slide .check { max-width: 34rem; }
 
 .slide .check-list { margin: 10px 0 0; font-size: clamp(15px, 2.2vw, 18px); }
 
-.slide:has(.check.open) .slide-cue,
-.slide:has(.check.open) .votes { display: none; }
+.slide:has(.check.open) .slide-cue { display: none; }
 
 .player-timer {
   grid-row: 4;
@@ -838,7 +777,7 @@ h1 {
     column-gap: 16px;
   }
 
-  .slide > svg { grid-row: 1 / 5; align-self: center; max-height: 100%; }
+  .slide > svg { grid-row: 1 / 6; align-self: center; max-height: 100%; }
 
   .slide h2 { font-size: 24px; }
 
@@ -848,17 +787,9 @@ h1 {
 
   .slide-cue { margin-top: 4px; font-size: 15px; }
 
-  /* Thumbs go under the figure, which leaves the words their full height. */
-  .slide-tools { display: contents; }
+  .slide .check { margin-top: 8px; }
 
-  .slide-tools .votes { grid-area: 5 / 1; }
-
-  .slide-tools .check { grid-area: 5 / 2; }
-
-  .slide-tools .votes,
-  .slide-tools .check { margin-top: 8px; }
-
-  .slide-tools .check-open { padding: 8px 12px; }
+  .slide .check-open { padding: 8px 12px; white-space: nowrap; }
 
   .player-buttons button { font-size: 17px; }
 }
@@ -951,7 +882,7 @@ h1 {
 }
 
 @media print {
-  .filters, .skip, .lede, .start, .start-here, .player, .check, .angle, .play, .votes, .votes-saved { display: none; }
+  .filters, .skip, .lede, .start, .start-here, .player, .check, .angle, .play { display: none; }
   .card { break-inside: avoid; }
   body { background: #fff; }
 }
