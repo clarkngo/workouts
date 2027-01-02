@@ -16,7 +16,7 @@
 const BODY = "#1f242b";
 const LIMB = "#4a5560";
 const ARM = "#6a7682";
-const FAR = "#b8c0c8";
+const FAR = "#a3aeb8";
 const EDGE = "#1a1e24";
 
 const BONE = {
@@ -53,7 +53,9 @@ function add(a, b) {
 }
 
 function along(a, b, t) {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  // Keep the depth when there is one, for the other camera angles.
+  return a.length > 2 ? [...p, a[2] + ((b[2] || 0) - a[2]) * t] : p;
 }
 
 function shade(hex) {
@@ -339,31 +341,37 @@ function shadow(x, y) {
 }
 
 function roller(x, y, r = 15) {
+  if (asSolid("roller", arguments)) return "";
   return `<circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="#f4f0e6" stroke="${BODY}" stroke-width="2.4"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.38)}" fill="none" stroke="${BODY}" stroke-width="1.6"/>`;
 }
 
 function medball(x, y, r = 16) {
+  if (asSolid("medball", arguments)) return "";
   return `<circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="#c44732"/><path d="M${n(x)} ${n(y - r + 1)} Q${n(x + r * 0.55)} ${n(y)} ${n(x)} ${n(y + r - 1)}" fill="none" stroke="#8e2f1d" stroke-width="1.5"/><path d="M${n(x - r + 1)} ${n(y)} Q${n(x)} ${n(y - r * 0.32)} ${n(x + r - 1)} ${n(y)}" fill="none" stroke="#8e2f1d" stroke-width="1.3"/><path d="M${n(x - r + 1)} ${n(y)} Q${n(x)} ${n(y + r * 0.32)} ${n(x + r - 1)} ${n(y)}" fill="none" stroke="#8e2f1d" stroke-width="1.3"/>`;
 }
 
 function kettlebell(x, y, s = 1) {
+  if (asSolid("kettlebell", arguments)) return "";
   return `<g transform="translate(${n(x)} ${n(y)}) scale(${s})"><path d="M-9 8 C-9 -6 9 -6 9 8" fill="none" stroke="#2a3038" stroke-width="3.3" stroke-linecap="round"/><path d="M-9 8 H9" stroke="#2a3038" stroke-width="3.2" stroke-linecap="round"/><circle cx="0" cy="20" r="13" fill="#2a3038"/><path d="M-4 18 Q0 13 4 18" fill="none" stroke="#9aa3ab" stroke-width="1.4"/></g>`;
 }
 
 // A dumbbell seen from the side, its handle turned deg from level.
 function dumbbell(at, deg, s = 1, color = "#2a3038") {
+  if (asSolid("dumbbell", arguments)) return "";
   const head = (x) => `<rect x="${x}" y="-7" width="7" height="14" rx="2" fill="${color}"/>`;
   return `<g transform="translate(${n(at[0])} ${n(at[1])}) rotate(${n(deg)}) scale(${n(s * 100) / 100})"><rect x="-7" y="-1.8" width="14" height="3.6" fill="#9aa3ab"/>${head(-13)}${head(6)}</g>`;
 }
 
 // A plyo box or bench, from its top down to the floor.
 function box(x, top, floorY, w = 36) {
+  if (asSolid("box", arguments)) return "";
   return `<rect x="${n(x - w / 2)}" y="${n(top)}" width="${n(w)}" height="${n(Math.max(floorY - top, 4))}" rx="2.5" fill="#ece6da" stroke="#b9b1a3" stroke-width="1.6"/><line x1="${n(x - w / 2 + 4)}" y1="${n(top + 5)}" x2="${n(x + w / 2 - 4)}" y2="${n(top + 5)}" stroke="#d6cebf" stroke-width="1.2"/>`;
 }
 
 // A folding ab machine from the side: a low padded base, and a sprung arm with
 // a foam bar that turns on the hinge. dir is the way the base runs from it.
 function abMachine(hinge, bar, floorY, dir, s = 1) {
+  if (asSolid("abMachine", arguments)) return "";
   const x = Math.min(hinge[0], hinge[0] + dir * 52 * s);
   const mid = [(hinge[0] + bar[0]) / 2 + dir * 5 * s, (hinge[1] + bar[1]) / 2 + 7 * s];
   return `<rect x="${n(x)}" y="${n(floorY - 6 * s)}" width="${n(52 * s)}" height="${n(5 * s)}" rx="2" fill="#8b949d"/><rect x="${n(x + 4 * s)}" y="${n(floorY - 10 * s)}" width="${n(44 * s)}" height="${n(5 * s)}" rx="2" fill="#2a3038"/><path d="M${n(hinge[0])} ${n(hinge[1])} Q${n(mid[0])} ${n(mid[1])} ${n(bar[0])} ${n(bar[1])}" fill="none" stroke="#6b747d" stroke-width="${n(4 * s)}" stroke-linecap="round"/><circle cx="${n(hinge[0])}" cy="${n(hinge[1])}" r="${n(5 * s)}" fill="#1e9bd7"/><circle cx="${n(bar[0])}" cy="${n(bar[1])}" r="${n(7 * s)}" fill="#3d444c" stroke="${BODY}" stroke-width="1.4"/><circle cx="${n(bar[0])}" cy="${n(bar[1])}" r="${n(2 * s)}" fill="#1e9bd7"/>`;
@@ -371,21 +379,25 @@ function abMachine(hinge, bar, floorY, dir, s = 1) {
 
 // A loaded barbell seen end-on: the plate, with the bar at its hub.
 function plate(x, y, r) {
+  if (asSolid("plate", arguments)) return "";
   return `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="#2a3038"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.72)}" fill="none" stroke="#4d565f" stroke-width="1.4"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(Math.max(2.5, r * 0.16))}" fill="#9aa3ab"/>`;
 }
 
 // A wall the figure leans on; x is its face.
 function wall(x, floorY) {
+  if (asSolid("wall", arguments)) return "";
   return `<rect x="${n(x - 14)}" y="22" width="14" height="${n(floorY - 22)}" fill="#ece6da"/><line x1="${n(x)}" y1="22" x2="${n(x)}" y2="${n(floorY)}" stroke="#b9b1a3" stroke-width="1.6"/>`;
 }
 
 // A bar seen end-on, held up by one upright that stands on the floor.
 function pullBar(at, floorY, postX, s = 1) {
+  if (asSolid("pullBar", arguments)) return "";
   const top = at[1] - 12 * s;
   return `<rect x="${n(postX - 3)}" y="${n(top - 3)}" width="6" height="${n(floorY - top + 3)}" rx="2" fill="#d5dce3"/><rect x="${n(postX - 8)}" y="${n(floorY - 3)}" width="16" height="4" rx="1" fill="#c5ced6"/><path d="M${n(postX)} ${n(top)} L${n(at[0])} ${n(top)} L${n(at[0])} ${n(at[1])}" fill="none" stroke="#c5ced6" stroke-width="3" stroke-linejoin="round"/><circle cx="${n(at[0])}" cy="${n(at[1])}" r="${n(4.6 * s)}" fill="#8b949d" stroke="#4d565f" stroke-width="1.6"/>`;
 }
 
 function cableRig(post, end, color) {
+  if (asSolid("cableRig", arguments)) return "";
   const x = post[0];
   const y = post[1];
   const bottom = Math.min(Math.max(y, end[1]) + 8, 184);
@@ -395,6 +407,7 @@ function cableRig(post, end, color) {
 
 // An adjustable bench: the back pad runs from lo to hi, the seat goes dir from lo.
 function inclineBench(lo, hi, dir, floorY, s = 1) {
+  if (asSolid("inclineBench", arguments)) return "";
   const line = (a, b, w, color) => `<line x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}" stroke="${color}" stroke-width="${n(w * s)}" stroke-linecap="round"/>`;
   const seat = [lo[0] + dir * 30 * s, lo[1]];
   const foot = [lo[0] - dir * 26 * s, floorY - 2 * s];
@@ -405,12 +418,14 @@ function inclineBench(lo, hi, dir, floorY, s = 1) {
 
 // A flat bench from the side, its pad running from x1 to x2.
 function flatBench(x1, x2, top, floorY, s = 1) {
+  if (asSolid("flatBench", arguments)) return "";
   const leg = (x) => `<path d="M${n(x)} ${n(top)} V${n(floorY - 3 * s)} M${n(x - 9 * s)} ${n(floorY - 2 * s)} H${n(x + 9 * s)}" stroke="#c5ced6" stroke-width="${n(4 * s)}" stroke-linecap="round"/>`;
   return leg(x1 + 14 * s) + leg(x2 - 14 * s) + `<rect x="${n(x1)}" y="${n(top - 3.5 * s)}" width="${n(x2 - x1)}" height="${n(7 * s)}" rx="${n(3 * s)}" fill="#8b949d"/>`;
 }
 
 // One column of a cable machine: its pulley slides to y, and the cable runs to the hand.
 function cableColumn(x, y, floorY, hand, color, s = 1) {
+  if (asSolid("cableColumn", arguments)) return "";
   const top = Math.max(4, floorY - 174 * s);
   y = Math.max(y, top + 9);
   return `<rect x="${n(x - 3)}" y="${n(top)}" width="6" height="${n(floorY - top)}" rx="2" fill="#d5dce3"/><rect x="${n(x - 10)}" y="${n(floorY - 4)}" width="20" height="4" rx="1" fill="#c5ced6"/><rect x="${n(x - 5)}" y="${n(y - 7)}" width="10" height="14" rx="2" fill="#8b949d"/><line x1="${n(x)}" y1="${n(y)}" x2="${n(hand[0])}" y2="${n(hand[1])}" stroke="${color}" stroke-width="2"/><circle cx="${n(x)}" cy="${n(y)}" r="5" fill="#f7f8f6" stroke="#7d8792" stroke-width="2"/>`;
@@ -433,6 +448,7 @@ function bone(a, b, wa, wb, color, edge = null) {
 }
 
 function disc(p, r, color, edge = null) {
+  if (asSolid("disc", arguments)) return "";
   const stroke = edge ? ` stroke="${edge}" stroke-width="1.4"` : "";
   return `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(r)}" fill="${color}"${stroke}/>`;
 }
@@ -586,7 +602,9 @@ function figure(spec) {
   }
   // Props get the floor so rollers and balls rest on it.
   if (spec.behind) parts.push(spec.behind(joints, color, floorY));
-  parts.push(drawBody(joints));
+  // flip: the other side of the body does the work.
+  const flip = spec.flip && joints.near && joints.drawFarLeg && joints.drawFarArm;
+  parts.push(drawBody(flip ? { ...joints, near: joints.far, far: joints.near } : joints));
   if (spec.front) parts.push(spec.front(joints, color));
   const labels = [];
   for (const mark of spec.marks || []) {
